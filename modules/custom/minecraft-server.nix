@@ -1,10 +1,14 @@
-{ config, lib, pkgs, fleetSettings, ... }:
-
-with lib;
+{
+  config,
+  lib,
+  pkgs,
+  fleetSettings,
+  ...
+}:
 
 let
   cfg = config.services.minecraft-instances;
-  activeInstances = filterAttrs (_name: instance: instance.enable) cfg;
+  activeInstances = lib.filterAttrs (_name: instance: instance.enable) cfg;
 
   aikarFlags = "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8m -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1";
 
@@ -15,109 +19,122 @@ let
 
   instanceOptions = { name, ... }: {
     options = {
-      enable = mkEnableOption "this Minecraft instance";
+      enable = lib.mkEnableOption "this Minecraft instance";
 
-      image = mkOption {
-        type = types.str;
+      image = lib.mkOption {
+        type = lib.types.str;
         default = "itzg/minecraft-server:latest";
       };
-      tsContainerName = mkOption {
-        type = types.str;
+      tsContainerName = lib.mkOption {
+        type = lib.types.str;
         default = "${name}-ts";
       };
-      tsStateDir = mkOption {
-        type = types.str;
+      tsStateDir = lib.mkOption {
+        type = lib.types.str;
         default = "/var/lib/tailscale-${name}";
       };
 
       # Option A: Declarative individual mods fetched via Nix
-      mods = mkOption {
-        type = types.listOf types.package;
+      mods = lib.mkOption {
+        type = lib.types.listOf lib.types.package;
         default = [ ];
         description = "List of pkgs.fetchurl mod packages to mount read-only into /data/mods.";
       };
 
       # Option B: Dynamic Modpack URL or Modrinth Slug/Link
-      modpackUrl = mkOption {
-        type = types.nullOr types.str;
+      modpackUrl = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
         default = null;
         description = "Direct URL to a .zip or .mrpack modpack file.";
       };
-      modrinthModpack = mkOption {
-        type = types.nullOr types.str;
+      modrinthModpack = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
         default = null;
         description = "Modrinth modpack slug, version ID, or URL.";
       };
 
-      mcIp = mkOption {
-        type = types.str;
+      mcIp = lib.mkOption {
+        type = lib.types.str;
       };
-      tsIp = mkOption {
-        type = types.str;
+      tsIp = lib.mkOption {
+        type = lib.types.str;
       };
       environment = {
-        memory = mkOption {
-          type = types.str;
+        memory = lib.mkOption {
+          type = lib.types.str;
           default = "12G";
         };
-        viewDistance = mkOption {
-          type = types.int;
+        viewDistance = lib.mkOption {
+          type = lib.types.int;
           default = 16;
         };
-        simulationDistance = mkOption {
-          type = types.int;
+        simulationDistance = lib.mkOption {
+          type = lib.types.int;
           default = 8;
         };
-        admin = mkOption {
-          type = types.str;
+        admin = lib.mkOption {
+          type = lib.types.str;
           default = admin;
         };
-        version = mkOption {
-          type = types.str;
+        version = lib.mkOption {
+          type = lib.types.str;
         };
-        whitelist = mkOption {
-          type = types.str;
+        whitelist = lib.mkOption {
+          type = lib.types.str;
           default = admin;
         };
-        enforceWhitelist = mkOption {
-          type = types.str;
+        enforceWhitelist = lib.mkOption {
+          type = lib.types.str;
           default = "TRUE";
         };
-        difficulty = mkOption {
-          type = types.enum [ "peaceful" "easy" "normal" "hard" ];
+        difficulty = lib.mkOption {
+          type = lib.types.enum [
+            "peaceful"
+            "easy"
+            "normal"
+            "hard"
+          ];
           default = "normal";
         };
-        autopause = mkOption {
-          type = types.int;
+        autopause = lib.mkOption {
+          type = lib.types.int;
           default = 300;
         };
-        mode = mkOption {
-          type = types.enum [ "survival" "creative" "adventure" "spectator" ];
+        mode = lib.mkOption {
+          type = lib.types.enum [
+            "survival"
+            "creative"
+            "adventure"
+            "spectator"
+          ];
           default = "survival";
         };
       };
     };
   };
 
-  mkContainers = name: instance:
+  mkContainers =
+    name: instance:
     let
       hasNixMods = instance.mods != [ ];
 
       modpackStore = pkgs.runCommand "${name}-mods" { } ''
         mkdir -p $out
-        ${concatMapStringsSep "\n" (mod: "ln -s ${mod} $out/${mod.name}") instance.mods}
+        ${lib.concatMapStringsSep "\n" (mod: "ln -s ${mod} $out/${mod.name}") instance.mods}
       '';
 
       # Only mount the read-only Nix store path if declarative mods exist.
       # Otherwise, leave /data/mods inside appdata writable for dynamic downloads.
-      volumes = [ "/appdata/${name}/data:/data" ]
-        ++ optional hasNixMods "${modpackStore}:/data/mods";
+      volumes = [ "/appdata/${name}/data:/data" ] ++ lib.optional hasNixMods "${modpackStore}:/data/mods";
 
       # Dynamic modpack environment variables
-      modpackEnv = 
-        optionalAttrs (instance.modpackUrl != null) { MODPACK = instance.modpackUrl; }
-        // optionalAttrs (instance.modrinthModpack != null) { MODRINTH_MODPACK = instance.modrinthModpack; };
-    in {
+      modpackEnv =
+        lib.optionalAttrs (instance.modpackUrl != null) { MODPACK = instance.modpackUrl; }
+        // lib.optionalAttrs (instance.modrinthModpack != null) {
+          MODRINTH_MODPACK = instance.modrinthModpack;
+        };
+    in
+    {
       "${name}" = {
         inherit (instance) image;
         inherit volumes;
@@ -143,7 +160,8 @@ let
           ENFORCE_WHITELIST = instance.environment.enforceWhitelist;
           DIFFICULTY = instance.environment.difficulty;
           MODE = instance.environment.mode;
-        } // modpackEnv;
+        }
+        // modpackEnv;
       };
 
       "${instance.tsContainerName}" = {
@@ -176,9 +194,9 @@ let
     "podman-${instance.tsContainerName}" = {
       requires = [ bridgeUnit ];
       after = [ bridgeUnit ];
-      preStart = mkBefore ''
-        mkdir -p ${escapeShellArg instance.tsStateDir}
-        chmod 700 ${escapeShellArg instance.tsStateDir}
+      preStart = lib.mkBefore ''
+        mkdir -p ${lib.escapeShellArg instance.tsStateDir}
+        chmod 700 ${lib.escapeShellArg instance.tsStateDir}
 
         umask 077
         printf 'TS_AUTHKEY=%s\n' "$(tr -d '\n' < ${config.sops.secrets.tailscale_key.path})" \
@@ -189,19 +207,28 @@ let
     "podman-${name}" = {
       requires = [ bridgeUnit ];
       after = [ bridgeUnit ];
-      preStart = mkBefore ''
-        mkdir -p /appdata/${escapeShellArg name}/data
+      preStart = lib.mkBefore ''
+        mkdir -p /appdata/${lib.escapeShellArg name}/data
       '';
     };
   };
 
-in {
-  options.services.minecraft-instances = mkOption {
-    type = types.attrsOf (types.submodule instanceOptions);
+in
+{
+  options.services.minecraft-instances = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.submodule instanceOptions);
     default = { };
   };
 
-  config = mkIf (cfg != { }) {
+  config = lib.mkIf (cfg != { }) {
+
+    # persist ts state per instance
+    environment.persistence."/persist" = {
+      directories = lib.mapAttrsToList (_name: instance: {
+        directory = instance.tsStateDir;
+        mode = "0700";
+      }) activeInstances;
+    };
 
     systemd.services = {
       podman-lan-bridge = {
@@ -220,9 +247,13 @@ in {
         wantedBy = [ "multi-user.target" ];
         bindsTo = [ "sys-subsystem-net-devices-br0.device" ];
         wants = [ "network-online.target" ];
-        after = [ "network-online.target" "sys-subsystem-net-devices-br0.device" ];
+        after = [
+          "network-online.target"
+          "sys-subsystem-net-devices-br0.device"
+        ];
       };
-    } // concatMapAttrs mkServiceOverrides activeInstances;
+    }
+    // lib.concatMapAttrs mkServiceOverrides activeInstances;
 
     virtualisation = {
       podman = {
@@ -232,7 +263,7 @@ in {
 
       oci-containers = {
         backend = "podman";
-        containers = concatMapAttrs mkContainers activeInstances;
+        containers = lib.concatMapAttrs mkContainers activeInstances;
       };
     };
   };

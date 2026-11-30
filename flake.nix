@@ -167,8 +167,6 @@
             ./modules/server/tower
             ./modules/server/shared
             inputs.sops-nix.nixosModules.default
-            inputs.disko.nixosModules.default
-            inputs.impermanence.nixosModules.impermanence
           ];
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })

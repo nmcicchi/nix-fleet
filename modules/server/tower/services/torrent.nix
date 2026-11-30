@@ -1,4 +1,12 @@
-{ config, pkgs, fleetSettings, lib, ... }: let
+{
+  config,
+  pkgs,
+  fleetSettings,
+  lib,
+  self,
+  ...
+}:
+let
   user = "torrent";
 
   inherit (fleetSettings.sequoia.users.torrent) uid subStart subCount;
@@ -44,9 +52,10 @@
         $ipt -I OUTPUT 1 -m owner --uid-owner ${toString puid} -j QBIT_KILLSWITCH
     done
   '';
-in {
+in
+{
   imports = [
-    (import ../../../../lib/mkPod.nix {
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit uid subStart subCount;
     })
@@ -57,8 +66,8 @@ in {
   # Sonarr, Radarr, ...) just adds "downloads" to its extraGroups.
   users.groups.downloads.gid = qbitHostIdInt;
 
-  sops.secrets.tailscale_torrent_key = {
-    sopsFile = ../../../../secrets/tower.yaml;
+  sops.secrets.tailscale_ephermeral_key = {
+    sopsFile = self + /secrets/tower.yaml;
     owner = user; # the podman units run as this user
   };
 
@@ -84,12 +93,17 @@ in {
     # Pre-create complete and incomplete subdirectories with identical enforced permissions
     "d /media/downloads/complete 2775 ${qbitHostId} ${qbitHostId} -"
     "d /media/downloads/incomplete 2775 ${qbitHostId} ${qbitHostId} -"
-    
+
     # Apply recursive corrections if files already exist with wrong perms
     "Z /media/downloads - ${qbitHostId} ${qbitHostId} -"
   ];
 
-  boot.kernelModules = [ "xt_owner" "nf_tables" "nft_compat" "nft_reject_inet" ];
+  boot.kernelModules = [
+    "xt_owner"
+    "nf_tables"
+    "nft_compat"
+    "nft_reject_inet"
+  ];
 
   networking.firewall.allowedTCPPorts = [ fleetSettings.sequoia.ports.qbit ];
 
@@ -128,7 +142,10 @@ in {
       partOf = [ "podman-tailscale-torrent.service" ];
       wantedBy = [ "multi-user.target" ];
       path = [ pkgs.coreutils ];
-      serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
       script = ''
         for i in $(seq 1 30); do
           if ${asTorrent} exec -i tailscale-torrent sh -s < ${killswitchRules}; then
@@ -146,21 +163,28 @@ in {
       requires = [ "qbit-killswitch.service" ];
       after = [ "qbit-killswitch.service" ];
       wantedBy = [ "multi-user.target" ];
-      path = [ pkgs.systemd pkgs.gnugrep pkgs.coreutils ];
-      serviceConfig = { Restart = "always"; RestartSec = 5; };
+      path = [
+        pkgs.systemd
+        pkgs.gnugrep
+        pkgs.coreutils
+      ];
+      serviceConfig = {
+        Restart = "always";
+        RestartSec = 5;
+      };
       script = ''
         set +e            # NixOS adds -e; every failure below is handled explicitly
         cd /              # the torrent user can't read the caller's cwd
-    
+
         probeUrl="https://am.i.mullvad.net/json"
         interval=15
         stopAfter=4       # consecutive inconclusive probes before stopping qbit (~1 min)
         startAfter=2      # consecutive good probes before starting qbit
         healAfter=12      # consecutive broken-exec loops (~3 min) before restarting the tailscale container
         bad=0; good=0; execFail=0
-    
+
         while true; do
-    
+
           # 0. Can we exec into the tailscale container at all?
           #    If not, this is a host/podman problem, not a VPN verdict.
           if ! execOut=$(${asTorrent} exec tailscale-torrent true 2>&1); then
@@ -179,7 +203,7 @@ in {
             sleep "$interval"; continue
           fi
           execFail=0
-    
+
           # 1. Kill switch must exist in the *current* netns (pod recreation wipes it)
           if ! ${asTorrent} exec tailscale-torrent iptables-nft -C OUTPUT \
                 -m owner --uid-owner ${toString puid} -j QBIT_KILLSWITCH >/dev/null 2>&1; then
@@ -189,7 +213,7 @@ in {
               || echo "reinstall failed: $(echo "$out" | head -c 300)"
             good=0; sleep 5; continue
           fi
-    
+
           # 2. Are we exiting via Mullvad?
           out=$(${asTorrent} exec tailscale-torrent wget -qO- -T 10 "$probeUrl" 2>&1); rc=$?
           if echo "$out" | grep -Eq '"mullvad_exit_ip"[[:space:]]*:[[:space:]]*true'; then
@@ -199,7 +223,7 @@ in {
           else
             verdict=unknown       # timeout / DNS / TLS / bad response
           fi
-    
+
           case "$verdict" in
             ok)
               bad=0; good=$((good + 1))
@@ -221,7 +245,7 @@ in {
               fi
               ;;
           esac
-    
+
           sleep "$interval"
         done
       '';
