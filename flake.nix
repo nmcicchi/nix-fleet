@@ -70,7 +70,6 @@
       nixpkgs-unstable,
       nvf,
       home-manager,
-      nur,
       deploy-rs,
       ...
     }@inputs:
@@ -84,9 +83,8 @@
           modules = [ ./nvf/nvf-configuration.nix ];
         }).neovim;
 
-      mkHost = import ./lib/mkHost.nix { inherit self; };
-
-      mkHome = import ./lib/mkHome.nix { inherit home-manager; };
+      mkHost = import ./lib/mkHost.nix { inherit self inputs; };
+      mkHome = import ./lib/mkHome.nix { inherit home-manager self inputs; };
 
     in
     {
@@ -133,15 +131,10 @@
             (import ./overlays/steam.nix)
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
             (import ./overlays/packages.nix { inherit inputs; })
-            (import ./overlays/python-pin.nix)
           ];
           modules = [
             ./modules/pc/laptop
             ./modules/pc/shared
-            inputs.nix-flatpak.nixosModules.nix-flatpak
-            inputs.silentSDDM.nixosModules.default
-            inputs.sops-nix.nixosModules.default
-            inputs.monique.nixosModules.default
           ];
           extraSpecialArgs = {
             inherit nvfFN;
@@ -154,15 +147,11 @@
           pkgsInput = nixpkgs;
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
-            (import ./overlays/python-pin.nix)
+            (import ./overlays/packages.nix { inherit inputs; })
           ];
           modules = [
             ./modules/pc/shared
             ./modules/pc/desktop
-            inputs.nix-flatpak.nixosModules.nix-flatpak
-            inputs.sops-nix.nixosModules.default
-            inputs.monique.nixosModules.default
-            inputs.silentSDDM.nixosModules.default
           ];
           extraSpecialArgs = {
             inherit nvfFN;
@@ -243,25 +232,14 @@
       homeConfigurations = builtins.mapAttrs (target: config: mkHome target config) {
         "nic@lotus" = {
           pkgs = self.nixosConfigurations.lotus.pkgs;
-          modules = [
-            ./modules/home/lotus
-            ./modules/home/shared
-            inputs.niri.homeModules.niri
-            inputs.zen-browser.homeModules.twilight
-          ];
-          extraSpecialArgs = { inherit nur; };
         };
 
         "nic@cedar" = {
           pkgs = self.nixosConfigurations.cedar.pkgs;
           modules = [
-            ./modules/home/shared
-            ./modules/home/cedar
-            inputs.niri.homeModules.niri
-            inputs.zen-browser.homeModules.twilight
-            inputs.sops-nix.homeManagerModules.sops
+            # does this do anything? I dont think so
+            #inputs.sops-nix.homeManagerModules.sops
           ];
-          extraSpecialArgs = { inherit nur; };
         };
       };
     };

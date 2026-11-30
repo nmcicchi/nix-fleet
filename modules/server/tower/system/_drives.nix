@@ -1,4 +1,5 @@
-{ ... }: {
+{ inputs, ... }: {
+  imports = [ inputs.disko.nixosModules.default ];
   disko.devices.disk = {
 
     # APPDATA + VMS (1TB)

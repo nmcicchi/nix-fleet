@@ -21,8 +21,11 @@
 
   systemd.services.ntfy-sh.serviceConfig.EnvironmentFile = config.sops.secrets."ntfy-server-env".path;
 
-  my.reverseProxy.vhosts.ntfy = {
-    enable = true;
-    websockets = true;
+  my.reverseProxy = {
+    vhosts.ntfy = {
+      enable = true;
+      websockets = true;
+    };
+    tls.enable = true;
   };
 }

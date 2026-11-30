@@ -1,4 +1,4 @@
-{ self }:
+{ self, inputs }:
 {
   hostname,
   routing ? false,
@@ -32,7 +32,7 @@ pkgsInput.lib.nixosSystem {
   ++ modules;
 
   specialArgs = {
-    inherit hostname self;
+    inherit hostname self inputs;
 
     fleetSettings = if routing then fleetSettings else fleetSettings.${hostname} or { };
 

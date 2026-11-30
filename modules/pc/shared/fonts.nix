@@ -10,8 +10,6 @@
       nerd-fonts.symbols-only
       noto-fonts-color-emoji
       noto-fonts-cjk-sans
-      papirus-icon-theme
-      adwaita-icon-theme
       corefonts
     ];
 

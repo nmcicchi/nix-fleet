@@ -1,6 +1,7 @@
-{ config, lib, ... }: let
+{ config, lib, inputs, ... }: let
   adminList = [ "lotus" "cedar" ];
 in {
+  imports = [ inputs.sops-nix.nixosModules.default ];
   sops = {
 
     defaultSopsFile = ../../secrets/global.yaml;

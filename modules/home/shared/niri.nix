@@ -2,9 +2,12 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
 }:
 {
+  imports = [ inputs.niri.homeModules.niri ];
+
   programs.niri = {
     enable = true;
     # use nixpkgs cache instead of compiling from source

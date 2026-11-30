@@ -1,4 +1,6 @@
-{ pkgs, ... }: {
+{ pkgs, inputs, ... }: {
+
+  imports = [ inputs.monique.nixosModules.default ];
   programs = {
     gamescope.enable = true;
     monique.enable = true;

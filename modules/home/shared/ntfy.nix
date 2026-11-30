@@ -1,13 +1,21 @@
 { pkgs, ... }:
 let
   notifyWrapper = pkgs.writeShellScript "matrix-ntfy-notify" ''
-    # Suppress if Fractal is already open on this machine
     if ${pkgs.procps}/bin/pgrep -x fractal >/dev/null; then
       exit 0
     fi
 
-    title="''${NTFY_TITLE:-Matrix}"
-    body="''${NTFY_MESSAGE:-New notification}"
+    jq=${pkgs.jq}/bin/jq
+    room=$($jq -r '.notification.room_name // empty' <<<"$NTFY_MESSAGE" 2>/dev/null)
+    sender=$($jq -r '.notification.sender_display_name // .notification.sender // empty' <<<"$NTFY_MESSAGE" 2>/dev/null)
+    text=$($jq -r '.notification.content.body // empty' <<<"$NTFY_MESSAGE" 2>/dev/null)
+
+    title="''${room:-''${sender:-Matrix}}"
+    body="''${text:-New message}"
+    if [ -n "$room" ] && [ -n "$sender" ]; then
+      body="$sender: $body"
+    fi
+
     ${pkgs.libnotify}/bin/notify-send -a "Matrix" "$title" "$body"
   '';
 in

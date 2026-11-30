@@ -1,4 +1,10 @@
-{ pkgs, nvfFN, ... }: let
+{
+  pkgs,
+  nvfFN,
+  inputs,
+  ...
+}:
+let
   stable = with pkgs; [
     rclone
     ripgrep
@@ -17,11 +23,13 @@
 
     noctalia-shell
   ];
-  
-  nvfPkg = nvfFN pkgs.unstable;
-in {
+
+  nvfPkg = nvfFN pkgs;
+in
+{
   environment.systemPackages = stable ++ [ nvfPkg ];
 
+  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
   services.flatpak = {
     enable = true;
 

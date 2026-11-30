@@ -24,6 +24,7 @@ creation_rules:
           - *admin_laptop
           - *admin_desktop
           - *yubikey
+          - *server_tower
   # Tower-specific secrets
   - path_regex: secrets/tower\.yaml$
     key_groups:

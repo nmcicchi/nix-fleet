@@ -1,9 +1,13 @@
-{ home-manager }:
+{
+  home-manager,
+  self,
+  inputs,
+}:
 target:
 {
   pkgs,
-  modules ? [],
-  extraSpecialArgs ? {},
+  modules ? [ ],
+  extraSpecialArgs ? { },
 }:
 let
   parsed = pkgs.lib.splitString "@" target;
@@ -20,10 +24,18 @@ home-manager.lib.homeManagerConfiguration {
         stateVersion = "26.05";
       };
     }
+    ../modules/home/shared
+    ../modules/home/${hostname}
   ];
   extraSpecialArgs = {
-    inherit hostname username;
+    inherit
+      hostname
+      username
+      inputs
+      self
+      ;
 
     loadModules = import ./load-modules.nix { inherit (pkgs) lib; };
-  } // extraSpecialArgs;
+  }
+  // extraSpecialArgs;
 }

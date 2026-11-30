@@ -1,14 +1,15 @@
 {
   config,
   pkgs,
-  nur,
+  inputs,
   ...
 }:
 
 let
-  firefox-addons = nur.legacyPackages.${pkgs.system}.repos.rycee.firefox-addons;
+  firefox-addons = inputs.nur.legacyPackages.${pkgs.system}.repos.rycee.firefox-addons;
 in
 {
+  imports = [ inputs.zen-browser.homeModules.twilight ];
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = true;
