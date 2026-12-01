@@ -120,12 +120,14 @@ in
           "${leader}-j" = "workspace::ActivatePaneDown";
           "${leader}-k" = "workspace::ActivatePaneUp";
           "${leader}-l" = "workspace::ActivatePaneRight";
+
+          # File Search
+          "${leader}-f f" = "file_finder::Toggle";
         };
       }
       {
         context = "Editor && vim_mode == normal";
         bindings = {
-          "${leader}-f f" = "file_finder::Toggle";
         };
       }
       {

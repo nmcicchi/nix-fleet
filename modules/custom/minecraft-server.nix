@@ -1,5 +1,6 @@
 {
   config,
+  options,
   lib,
   pkgs,
   fleetSettings,
@@ -220,51 +221,52 @@ in
     default = { };
   };
 
-  config = lib.mkIf (cfg != { }) {
-
-    # persist ts state per instance
-    environment.persistence."/persist" = {
-      directories = lib.mapAttrsToList (_name: instance: {
-        directory = instance.tsStateDir;
-        mode = "0700";
-      }) activeInstances;
-    };
-
-    systemd.services = {
-      podman-lan-bridge = {
-        description = "Create podman macvlan network lan-bridge";
-        path = [ pkgs.podman ];
-        script = ''
-          podman network exists lan-bridge || \
-          podman network create -d macvlan -o parent=br0 \
-            --subnet ${fleetSettings.network.subnet}/${toString fleetSettings.network.subnetPrefix} \
-            --gateway ${fleetSettings.network.gateway} lan-bridge
-        '';
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
+  config = lib.mkIf (cfg != { }) (
+    {
+      systemd.services = {
+        podman-lan-bridge = {
+          description = "Create podman macvlan network lan-bridge";
+          path = [ pkgs.podman ];
+          script = ''
+            podman network exists lan-bridge || \
+            podman network create -d macvlan -o parent=br0 \
+              --subnet ${fleetSettings.network.subnet}/${toString fleetSettings.network.subnetPrefix} \
+              --gateway ${fleetSettings.network.gateway} lan-bridge
+          '';
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          wantedBy = [ "multi-user.target" ];
+          bindsTo = [ "sys-subsystem-net-devices-br0.device" ];
+          wants = [ "network-online.target" ];
+          after = [
+            "network-online.target"
+            "sys-subsystem-net-devices-br0.device"
+          ];
         };
-        wantedBy = [ "multi-user.target" ];
-        bindsTo = [ "sys-subsystem-net-devices-br0.device" ];
-        wants = [ "network-online.target" ];
-        after = [
-          "network-online.target"
-          "sys-subsystem-net-devices-br0.device"
-        ];
+      }
+      // lib.concatMapAttrs mkServiceOverrides activeInstances;
+
+      virtualisation = {
+        podman = {
+          enable = true;
+          dockerSocket.enable = true;
+        };
+
+        oci-containers = {
+          backend = "podman";
+          containers = lib.concatMapAttrs mkContainers activeInstances;
+        };
       };
     }
-    // lib.concatMapAttrs mkServiceOverrides activeInstances;
-
-    virtualisation = {
-      podman = {
-        enable = true;
-        dockerSocket.enable = true;
+    // lib.optionalAttrs ((options.environment or { }) ? persistence) {
+      environment.persistence."/persist" = {
+        directories = lib.mapAttrsToList (_name: instance: {
+          directory = instance.tsStateDir;
+          mode = "0700";
+        }) activeInstances;
       };
-
-      oci-containers = {
-        backend = "podman";
-        containers = lib.concatMapAttrs mkContainers activeInstances;
-      };
-    };
-  };
+    }
+  );
 }

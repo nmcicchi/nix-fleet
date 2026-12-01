@@ -7,7 +7,10 @@
     };
   };
 
-  users.users.nic.extraGroups = [ "libvirtd" "qemu" ];
+  users.users.nic.extraGroups = [
+    "libvirtd"
+    "qemu"
+  ];
 
   # Required packages for SPICE display and USB redirection on the host
   environment.systemPackages = with pkgs; [
@@ -21,16 +24,16 @@
 
   networking.firewall.trustedInterfaces = [ "virbr0" ];
 
-  environment.persistence."/persistent" = {
-    directories = [
-      "/etc/libvirt"
-      "/var/lib/libvirt"
-    ];
-  };
+  #environment.persistence."/persistent" = {
+  #  directories = [
+  #    "/etc/libvirt"
+  #    "/var/lib/libvirt"
+  #  ];
+  #};
 
   # Creates a dedicated bridge for the plc that does not touch the host os or get an ip on the lan
   networking.bridges = {
-    plc-br.interfaces = [ "eno2" ]; # Dedicated physical port for plc
+    plc-br.interfaces = [ "eno1" ]; # Dedicated physical port for plc
   };
   systemd.services.systemd-networkd-wait-online.serviceConfig.ExecStart = [
     ""

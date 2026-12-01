@@ -34,7 +34,6 @@ in
     enable = true;
 
     packages = [
-      "com.rtosta.zapzap"
       "org.vinegarhq.Sober"
       "com.github.tchx84.Flatseal"
     ];

@@ -29,7 +29,8 @@
     };
 
     nix-flatpak = {
-      url = "github:gmodena/nix-flatpak/?ref=latest";
+      url = "github:gmodena/nix-flatpak/";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     zen-browser = {
@@ -70,19 +71,11 @@
       nixpkgs-unstable,
       nvf,
       home-manager,
-      deploy-rs,
       ...
     }@inputs:
     let
 
-      # a function for creating nvf
-      nvfFN =
-        systemPkgs:
-        (nvf.lib.neovimConfiguration {
-          pkgs = systemPkgs;
-          modules = [ ./nvf/nvf-configuration.nix ];
-        }).neovim;
-
+      nvfFN = (import ./nvf/nvFN.nix { inherit nvf; }).nvfFN;
       mkHost = import ./lib/mkHost.nix { inherit self inputs; };
       mkHome = import ./lib/mkHome.nix { inherit home-manager self inputs; };
 
@@ -166,7 +159,6 @@
           modules = [
             ./modules/server/tower
             ./modules/server/shared
-            inputs.sops-nix.nixosModules.default
           ];
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
@@ -181,7 +173,6 @@
             ./modules/server/assistant
             ./modules/server/pis
             ./modules/server/shared
-            inputs.sops-nix.nixosModules.default
 
             # makes it so can build sd images
             ({ modulesPath, ... }: {
@@ -195,6 +186,7 @@
         # special case for rowan on raspi 5 pain in my ass
         rowan = inputs.nixos-raspberrypi.lib.nixosSystem {
           specialArgs = {
+            inherit self inputs;
             hostname = "rowan";
             fleetSettings = (import ./fleet-settings.nix).rowan or { };
             networkSettings = (import ./fleet-settings.nix).network;
@@ -222,7 +214,6 @@
           modules = [
             ./modules/server/ai
             ./modules/server/shared
-            inputs.sops-nix.nixosModules.default
           ];
         };
       };

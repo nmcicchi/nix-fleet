@@ -5,6 +5,7 @@
   system,
   overlays ? [ ],
   cudaSupport ? false,
+  sops ? true,
   allowUnfree ? true,
   modules,
   extraSpecialArgs ? { },
@@ -26,9 +27,10 @@ pkgsInput.lib.nixosSystem {
   };
 
   modules = [
-    ../modules/shared
-    ../modules/custom
+    (self + /modules/shared)
+    (self + /modules/custom)
   ]
+  ++ pkgsInput.lib.optional sops inputs.sops-nix.nixosModules.default
   ++ modules;
 
   specialArgs = {
