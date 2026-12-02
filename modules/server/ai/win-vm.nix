@@ -33,7 +33,7 @@
 
   # Creates a dedicated bridge for the plc that does not touch the host os or get an ip on the lan
   networking.bridges = {
-    plc-br.interfaces = [ "eno1" ]; # Dedicated physical port for plc
+    plc-br.interfaces = [ "enp7s0" ]; # Dedicated physical port for plc
   };
   systemd.services.systemd-networkd-wait-online.serviceConfig.ExecStart = [
     ""
