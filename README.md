@@ -1,314 +1,110 @@
 # nix-fleet
 
-A modular, flake-based NixOS configuration focused on reproducibility, multi-host management, and a clean system architecture using a custom `mkHost` builder.
-
-This repository manages multiple machines (laptop, server, and Raspberry Pi) from a single unified flake with consistent package handling, overlays, and system composition.
+A modular, flake-based NixOS and Home Manager configuration managing a multi-machine desktop and homelab fleet from a single repository.
 
 ---
 
-# Features
+## Fleet & Hosts
 
-* Fully modular NixOS system architecture
-* Custom `mkHost` abstraction for all hosts
-* Multi-host support (x86_64 + aarch64/ARM64)
-* Stable + optional unstable package integration via overlay
-* Automatic module loading system
-* Unified pkgs model (single universe per system)
-* Wayland-first desktop (Niri)
-* NVF-based Neovim configuration
-* Zen Browser integration
-* Flatpak support via nix-flatpak
-* Clean separation between system, host, and modules
-* Extensible overlay system
-* Reproducible development environments via flake dev shells
+Configured via `lib/mkHost.nix` (and `nixos-raspberrypi` for `rowan`), with per-host and shared network settings centralized in `fleet-settings.nix`:
+
+| Host | Arch | Role / Modules | Notes |
+| :--- | :--- | :--- | :--- |
+| **lotus** | `x86_64-linux` | Laptop (`modules/pc/laptop`, `modules/pc/shared`) | Home Manager (`nic@lotus`), Steam/packages/unstable overlays |
+| **cedar** | `x86_64-linux` | Desktop (`modules/pc/desktop`, `modules/pc/shared`) | Home Manager (`nic@cedar`), AI, gaming, and audio modules |
+| **sequoia** | `x86_64-linux` | Tower / Server (`modules/server/tower`, `modules/server/shared`) | `routing = true`, `tmpfs` impermanence, rootless pods, self-hosted services |
+| **aspen** | `x86_64-linux` | AI Server (`modules/server/ai`, `modules/server/shared`) | `cudaSupport = true`, local inference, speech, VM |
+| **juniper** | `aarch64-linux` | Assistant / Pi (`modules/server/assistant`, `modules/server/pis`, `modules/server/shared`) | Includes `aarch64` SD image builder |
+| **rowan** | `aarch64-linux` | Dashboard / Pi 5 (`modules/server/dashboard`, `modules/server/pis`) | Built with `nixos-raspberrypi` (`raspberry-pi-5.base`, `sd-image`) |
+| **installer** | `x86_64-linux` | ISO (`modules/iso.nix`) | Custom bootstrap/installer image |
 
 ---
 
-# Repository Structure
+## Repository Structure
 
 ```text
 .
-├── flake.nix              # Entry point (hosts + inputs + overlays)
+├── flake.nix              # Inputs, dev templates, nixosConfigurations, and homeConfigurations
+├── fleet-settings.nix     # Network config, host IPs/ports, and rootless pod UID/subUID mappings
 ├── lib/
-│   ├── mkHost.nix        # Core system builder abstraction
-│   └── load-modules.nix  # Automatic module loader
-│
+│   ├── mkHost.nix         # NixOS system builder (pkgs, overlays, sops, fleetSettings, loadModules)
+│   ├── mkHome.nix         # Home Manager configuration builder
+│   ├── mkPod.nix          # Rootless Podman user + subUid/subGid + /persist helper
+│   ├── load-modules.nix   # Directory `.nix` auto-loader (ignores `default.nix`, `_*`, `*~`)
+│   └── gen-certs.sh       # Local CA & server cert generator encrypted via sops
 ├── modules/
-│   ├── shared/           # Shared system configuration
-│   ├── laptop/           # Laptop-specific modules
-│   ├── server/           # Server configuration
-│   └── pi/               # ARM/Raspberry Pi configuration
-│
-├── overlays/             # System overlays (steam, qutebrowser, etc.)
-│
-├── nvf/                  # Neovim configuration (NVF-based)
-│
-├── devFlakes/            # Reproducible dev environments
-│
-└── other configs/
-    ├── niri/
-    ├── kanshi/
-    ├── noctalia/
-    ├── shell/
-    └── wallpapers/
+│   ├── shared/            # Base NixOS modules applied to all mkHost machines
+│   ├── custom/            # Reusable custom NixOS modules (adguard, nginx, syncthing, etc.)
+│   ├── pc/                # Desktop (`cedar`), laptop (`lotus`), and shared PC modules
+│   ├── server/            # Tower (`sequoia`), AI (`aspen`), assistant, dashboard, Pi, and shared server modules
+│   ├── home/              # Home Manager configs (`shared`, `cedar`, `lotus`)
+│   └── iso.nix            # Installer ISO configuration
+├── overlays/              # `unstable`, `packages`, `steam`, `python-pin`, `rpi-go125`
+├── pkgs/                  # Custom packages (`kairo`, `tide-island`)
+├── nvf/                   # Neovim configuration via `nvf` (`nvFN.nix`, `nvf-configuration.nix`)
+├── dotfiles/              # `mpv` config and `noctalia` shell config, colorschemes, and plugins
+├── devFlakes/             # Flake templates (`java`, `jupyter`, `javascript`, `openSCAD`, `network`)
+├── assets/                # Wallpapers and SVG icons
+├── certs/                 # Local CA public certificate (`ca.pem`)
+├── secrets/               # `sops-nix` encrypted secrets (`global.yaml`, `tower.yaml`, `laptop.yaml`, `certs.yaml`)
+└── shell/                 # Zsh configuration and aliases
 ```
 
 ---
 
-# Architecture Overview
+## Architecture & Key Patterns
 
-This system is built around a strict separation of concerns:
-
-## 1. flake.nix — composition layer
-
-Defines:
-
-* inputs (nixpkgs, unstable, nvf, etc.)
-* overlays
-* host declarations via `mkHost`
-
-It does NOT directly configure the system.
-
----
-
-## 2. mkHost — system builder
-
-`mkHost` is the single entry point for building any machine.
-
-It is responsible for:
-
-* Creating the system `pkgs`
-* Applying overlays
-* Injecting shared modules
-* Passing system-wide special arguments
-* Ensuring consistency across architectures
-
-All hosts (laptop, server, pi) go through this function.
+* **Builders (`lib/mkHost.nix` & `lib/mkHome.nix`):** Standardize NixOS and Home Manager evaluation across hosts. `mkHost` automatically imports `modules/shared`, `modules/custom`, and `sops-nix`, sets up a single `pkgs` universe with overlays, and passes `fleetSettings`, `networkSettings`, and `loadModules` via `specialArgs`.
+* **Automatic Module Loading (`lib/load-modules.nix`):** `loadModules ./.` imports all regular `.nix` files in a directory while ignoring `default.nix`, files prefixed with `_` (disabled/WIP modules), and editor backup files (`*~`).
+* **Base System (`modules/shared/`):** Configures flakes, `America/New_York` timezone, `neovim` as default editor, `zsh` (`pure` prompt) with symlinked shell configs, Tailscale mesh VPN, `sops-nix`, and trusts the internal CA (`certs/ca.pem`).
+* **Secrets & Internal TLS (`secrets/`, `certs/`, `lib/gen-certs.sh`):**
+  * Admin workstations (`lotus`, `cedar`) decrypt secrets using `/home/nic/.config/sops/age/keys.txt`.
+  * Servers derive age keys automatically from their SSH host keys (`/persist/etc/ssh/ssh_host_ed25519_key` on `sequoia`, `/etc/ssh/ssh_host_ed25519_key` elsewhere).
+  * `lib/gen-certs.sh` generates or reuses the local CA (`certs/ca.pem` + `ca-key` in `secrets/tower.yaml`) and issues 825-day SAN certificates (`secrets/certs.yaml`) covering all enabled vhosts in `sequoia`'s `my.reverseProxy` config.
+* **Impermanence & Rootless Pods (`sequoia` & `lib/mkPod.nix`):**
+  * `sequoia` runs with `impermanence` mounted at `/persist`, preserving system state (`/var/log`, `/var/lib/nixos`, `/var/lib/systemd`, Tailscale state, `/etc/machine-id`, and SSH host keys).
+  * `mkPod` provisions isolated non-login users with dedicated `subUidRanges`/`subGidRanges`, lingering systemd user sessions for rootless Podman containers, and `/persist/home/<pod>` storage.
+* **Desktop & Home Manager (`modules/home/`, `nvf/`):** Manages user environments (`nic@lotus`, `nic@cedar`) including Niri, Alacritty, Zen Browser, Yazi, Vicinae, Zed, `nvf`-configured Neovim, and Noctalia shell, with `nh` (`flake = "/home/nic/nix-fleet/"`) and `nix-direnv` enabled on PCs.
 
 ---
 
-## 3. modules — system behavior
+## Development Environments (Flake Templates)
 
-Modules define actual system configuration:
-
-* boot configuration
-* networking
-* desktop environment
-* packages
-* services
-* hardware-specific tweaks
-
-Modules are automatically loaded using:
-
-```nix
-loadModules ./modules/<host>
-```
-
----
-
-## 4. overlays — package modifications
-
-Overlays are used for:
-
-* custom package tweaks
-* patched applications
-* enabling unstable package namespace (`pkgs.unstable`)
-* system-wide package adjustments
-
-No separate unstable nixpkgs instance is used — unstable is exposed via overlay namespace.
-
----
-
-# Host System
-
-Each machine is defined declaratively via `mkHost`.
-
-## Example: Laptop
-
-```nix
-lotus = mkHost {
-  system = "x86_64-linux";
-
-  overlays = [
-    unstableOverlay
-  ];
-
-  modules = [
-    ./modules/laptop
-  ];
-};
-```
-
----
-
-## Example: Server
-
-```nix
-sequoia = mkHost {
-  system = "x86_64-linux";
-
-  overlays = [
-  ];
-
-  modules = [
-    ./modules/server
-  ];
-};
-```
-
----
-
-## Example: Raspberry Pi (ARM64)
-
-```nix
-pi = mkHost {
-  system = "aarch64-linux";
-
-  overlays = [
-    unstableOverlay
-  ];
-
-  modules = [
-    ./modules/pi
-  ];
-};
-```
-
----
-
-# Package Model
-
-This system uses a **single pkgs universe per system architecture**.
-
-Instead of separate nixpkgs instances:
-
-* `pkgs` → stable base system
-* `pkgs.unstable` → optional unstable channel (via overlay)
-
-Example usage:
-
-```nix
-environment.systemPackages = with pkgs; [
-  git
-  curl
-
-  unstable.neovim
-  unstable.python3
-];
-```
-
----
-
-# NVF (Neovim)
-
-NVF is built as a system package derived from the active pkgs universe:
-
-* No separate nixpkgs instance
-* Inherits system architecture automatically
-* Can optionally use `pkgs.unstable`
-
-This ensures consistent plugin and dependency versions across the system.
-
----
-
-# Desktop Environment
-
-Laptop configuration is built around:
-
-* **Niri** (Wayland compositor)
-* **Alacritty** terminal
-* **Zen Browser**
-* **Qutebrowser**
-* Kanshi for display management
-
-The environment is optimized for a keyboard-driven workflow.
-
----
-
-# Server Configuration
-
-The server setup is minimal and service-oriented:
-
-* AdGuard Home / DNS tooling
-* Media / automation services
-* SSH-first administration model
-* No GUI dependencies unless explicitly required
-
----
-
-# Raspberry Pi (ARM64)
-
-The Pi is treated as a first-class host:
-
-* Uses `aarch64-linux` system target
-* Shares same module system as other hosts
-* No special pkgs universe required
-* Fully integrated into mkHost workflow
-
----
-
-# Development Environments
-
-Each environment is isolated in `devFlakes/`:
+Initialize an isolated `devenv` + `direnv` environment from `devFlakes/`:
 
 ```bash
-nix develop ./devFlakes/python
+nix flake init -t ~/nix-fleet#<template>
+direnv allow
 ```
 
-Environments are fully reproducible and version-pinned.
+Available templates: `java`, `jupyter`, `javascript`, `scad` (`devFlakes/openSCAD`), and `network`.
 
 ---
 
-# Design Philosophy
-
-## Single pkgs universe per system
-
-Avoids duplication and inconsistent package trees.
-
-## Overlays instead of multiple nixpkgs instances
-
-Unstable packages are exposed as a namespace, not a separate world.
-
-## mkHost is the only system entry point
-
-All machines are constructed consistently.
-
-## Modular first
-
-Everything is split into:
-
-* host modules
-* shared modules
-* overlays
-* system builder
-
----
-
-# Usage
-
-## Build system
+## Common Commands
 
 ```bash
+# Rebuild / switch a NixOS host (uses /home/nic/nix-fleet/ on PCs)
 nh os switch
-```
 
-## Update inputs
-
-```bash
+# Update flake inputs and rebuild
 nh os switch --update
-```
 
-## Enter dev environment
+# Switch Home Manager configuration
+nh home switch # or: home-manager switch --flake .#nic@lotus
 
-```bash
-nix develop ./devFlakes/<name>
+# Build an SD card image (rowan or juniper)
+nix build .#nixosConfigurations.rowan.config.system.build.sdImage
+
+# Generate/renew local CA & server certificates (valid 825 days)
+nix-shell -p openssl sops jq git --run 'bash lib/gen-certs.sh'
 ```
 
 ---
 
-# Future Ideas
+## Disko & Roadmap
 
-* Expand ARM support (Pi cluster experiments)
-* Hjem integration for dotfile management
-* Multi-disk / multi-machine orchestration tooling
-
+* **Disko (`disko` input):** Available in `flake.nix` for post-install disk partitioning, though not imported directly into host configs—disk layouts and `drives.nix` modules must be adapted per machine before running.
+* **Planned:**
+  * Migrate `dotfiles/noctalia` configuration and plugins into Home Manager.
+  * Implement `deploy-rs` (input already wired in `flake.nix`) for remote fleet deployments.
