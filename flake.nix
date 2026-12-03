@@ -11,12 +11,21 @@
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
+      #inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager-unstable = {
+      url = "github:nix-community/home-manager";
+      flake = false;
     };
 
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
     };
 
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
@@ -118,7 +127,6 @@
 
         lotus = mkHost {
           hostname = "lotus";
-          system = "x86_64-linux";
           pkgsInput = nixpkgs;
           overlays = [
             (import ./overlays/steam.nix)
@@ -136,7 +144,6 @@
 
         cedar = mkHost {
           hostname = "cedar";
-          system = "x86_64-linux";
           pkgsInput = nixpkgs;
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
@@ -154,7 +161,6 @@
         sequoia = mkHost {
           hostname = "sequoia";
           routing = true;
-          system = "x86_64-linux";
           pkgsInput = nixpkgs;
           modules = [
             ./modules/server/tower
@@ -208,7 +214,6 @@
 
         aspen = mkHost {
           hostname = "aspen";
-          system = "x86_64-linux";
           pkgsInput = nixpkgs;
           cudaSupport = true;
           modules = [

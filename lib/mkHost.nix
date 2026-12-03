@@ -2,7 +2,7 @@
 {
   hostname,
   routing ? false,
-  system,
+  system ? "x86_64-linux",
   overlays ? [ ],
   cudaSupport ? false,
   sops ? true,
