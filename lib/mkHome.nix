@@ -5,12 +5,12 @@
 }:
 target:
 {
-  pkgs,
+  pkgs ? null,
   modules ? [ ],
   extraSpecialArgs ? { },
 }:
 let
-  parsed = pkgs.lib.splitString "@" target;
+  parsed = builtins.match "(.*)@(.*)" target;
   username = builtins.elemAt parsed 0;
   hostname = builtins.elemAt parsed 1;
   pkgs' = if pkgs != null then pkgs else self.nixosConfigurations.${hostname}.pkgs;
