@@ -224,12 +224,8 @@
       };
 
       homeConfigurations = builtins.mapAttrs (target: config: mkHome target config) {
-        "nic@lotus" = {
-          pkgs = self.nixosConfigurations.lotus.pkgs;
-        };
-
+        "nic@lotus" = { };
         "nic@cedar" = {
-          pkgs = self.nixosConfigurations.cedar.pkgs;
           modules = [
             # does this do anything? I dont think so
             #inputs.sops-nix.homeManagerModules.sops
