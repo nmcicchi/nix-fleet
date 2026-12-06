@@ -113,6 +113,10 @@
           path = ./devFlakes/network;
           description = "scripts for analyzing network traffic on a remote device";
         };
+        roblox = {
+          path = ./devFlakes/roblox;
+          description = "Rojo and luau dev environment for roblox";
+        };
       };
 
       nixosConfigurations = {
@@ -223,11 +227,15 @@
       };
 
       homeConfigurations = builtins.mapAttrs (target: config: mkHome target config) {
-        "nic@lotus" = { };
+        "nic@lotus" = {
+          modules = [
+            inputs.sops-nix.homeManagerModules.sops
+          ];
+        };
         "nic@cedar" = {
           modules = [
             # does this do anything? I dont think so
-            #inputs.sops-nix.homeManagerModules.sops
+            inputs.sops-nix.homeManagerModules.sops
           ];
         };
       };

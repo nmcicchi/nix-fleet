@@ -1,4 +1,11 @@
-{ pkgs, lib, config, ... }: {
+{
+  pkgs,
+  lib,
+  config,
+  self,
+  ...
+}:
+{
   # It doesnt know what sops is
   # Define the sops secret
   sops = {
@@ -8,7 +15,7 @@
 
     secrets.discord_token = {
       owner = config.home.username;
-      sopsFile = ../../../secrets/laptop.yaml;
+      sopsFile = self + /secrets/laptop.yaml;
     };
   };
 
@@ -20,7 +27,7 @@
     '')
   ];
 
-  xdg.configFile."concord/config.toml".text = lib.generators.toTOML {} {
+  xdg.configFile."concord/config.toml".text = lib.generators.toTOML { } {
     display = {
       image_protocol = "auto";
       disable_image_preview = false;
