@@ -116,7 +116,7 @@ in
       };
       preStart = lib.mkBefore ''
         umask 077
-        printf 'TS_AUTHKEY=%s\n' "$(tr -d '\n' < ${config.sops.secrets.tailscale_torrent_key.path})" \
+        printf 'TS_AUTHKEY=%s\n' "$(tr -d '\n' < ${config.sops.secrets.tailscale_ephermeral_key.path})" \
           > /run/tailscale-torrent/env
 
         ${podman} pod rm -f torrent >/dev/null 2>&1 || true

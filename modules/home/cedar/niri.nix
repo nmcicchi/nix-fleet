@@ -6,7 +6,7 @@
     outputs = {
       # Keep dummy HDMI off during normal niri usage
       "DP-3" = {
-        off = true;
+        enable = false;
         # Optional: uncomment and match exact mode from `niri msg outputs`
         # mode = "1920x1080@120.000";
       };
