@@ -3,59 +3,68 @@
   lib,
   config,
   self,
+  inputs,
   ...
 }:
-{
-  # It doesnt know what sops is
-  # Define the sops secret
-  sops = {
-
-    defaultSymlinkPath = "/run/user/1000/secrets";
-    defaultSecretsMountPoint = "/run/user/1000/secrets.d";
-
-    secrets.discord_token = {
-      owner = config.home.username;
-      sopsFile = self + /secrets/laptop.yaml;
-    };
+let
+  unwrappedPkg = pkgs.unstable.concord-tui;
+  wrappedPkg = pkgs.symlinkJoin {
+    name = "concord-tui-wrapped";
+    paths = [ unwrappedPkg ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/concord" \
+        --run 'export CONCORD_TOKEN="$(cat ${lib.escapeShellArg config.sops.secrets.discord_token.path})"'
+    '';
   };
-
-  # Wrap concord to automatically supply the token from sops-nix at runtime
-  home.packages = [
-    (pkgs.writeShellScriptBin "concord" ''
-      export CONCORD_TOKEN="$(cat ${config.sops.secrets.discord_token.path})"
-      exec ${pkgs.unstable.concord}/bin/concord "$@"
-    '')
+in
+{
+  imports = [
+    "${inputs.home-manager-unstable}/modules/programs/concord.nix"
   ];
 
-  xdg.configFile."concord/config.toml".text = lib.generators.toTOML { } {
-    display = {
-      image_protocol = "auto";
-      disable_image_preview = false;
-      show_avatars = true;
-      show_images = true;
-      media_playback = false;
-      image_preview_quality = "balanced";
-      attachment_viewer_quality = "original";
-      animate_previews = "always";
-      show_custom_emoji = true;
-      circular_avatars = false;
-      hour_format_24 = true;
-    };
-    composer.emojis_as_links = false;
-    safety.enabled = true;
-    presence.share_rich_presence = true;
-    credentials.store = "auto";
-    notifications.desktop_notifications = true;
-    voice = {
-      self_mute = false;
-      self_deaf = false;
-      allow_microphone_transmit = false;
-      push_to_talk = false;
-      push_to_talk_shortcut = "F8";
-      noise_suppression = true;
-      microphone_sensitivity = -30;
-      microphone_volume = 100;
-      voice_output_volume = 100;
+  sops = {
+    defaultSopsFile = self + /secrets/laptop.yaml;
+    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
+    defaultSymlinkPath = "${config.home.homeDirectory}/.local/share/sops/secrets";
+    defaultSecretsMountPoint = "${config.home.homeDirectory}/.local/share/sops/secrets.d";
+
+    secrets.discord_token = { };
+  };
+
+  programs.concord = {
+    enable = true;
+    package = wrappedPkg;
+    settings = {
+      display = {
+        image_protocol = "auto";
+        disable_image_preview = false;
+        show_avatars = true;
+        show_images = true;
+        media_playback = false;
+        image_preview_quality = "balanced";
+        attachment_viewer_quality = "original";
+        animate_previews = "always";
+        show_custom_emoji = true;
+        circular_avatars = false;
+        hour_format_24 = true;
+      };
+      composer.emojis_as_links = false;
+      safety.enabled = true;
+      presence.share_rich_presence = true;
+      credentials.store = "auto";
+      notifications.desktop_notifications = true;
+      voice = {
+        self_mute = false;
+        self_deaf = false;
+        allow_microphone_transmit = false;
+        push_to_talk = false;
+        push_to_talk_shortcut = "F8";
+        noise_suppression = true;
+        microphone_sensitivity = -30;
+        microphone_volume = 100;
+        voice_output_volume = 100;
+      };
     };
   };
 }
