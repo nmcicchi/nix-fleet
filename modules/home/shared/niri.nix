@@ -7,6 +7,7 @@
 }:
 {
   imports = [ inputs.niri.homeModules.niri ];
+  #imports = [ "${inputs.home-manager-unstable}/modules/wayland/niri.nix" ]; I have no idea if this is the right import
 
   programs.niri = {
     enable = true;

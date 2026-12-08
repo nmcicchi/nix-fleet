@@ -1,10 +1,21 @@
-_: {
-  # Enable Sunshine service
+{ pkgs, lib, ... }:
+{
   services.sunshine = {
     enable = true;
     autoStart = true; # Starts as a systemd user service on graphical login
-    capSysAdmin = true; # Required for Wayland capture
+    capSysAdmin = true; # Required for Wayland/KMS capture
     openFirewall = true; # Opens standard TCP/UDP streaming ports
+
+    # Optional: pin KMS capture to your dummy output once verified in logs/niri msg outputs
+    # settings = {
+    #   capture = "kms";
+    #   output_name = "HDMI-A-1";
+    # };
+  };
+
+  # Ensure Sunshine's user unit has niri in PATH for prep commands
+  systemd.user.services.sunshine.environment = {
+    PATH = lib.mkForce "/run/current-system/sw/bin:/run/wrappers/bin:${pkgs.coreutils}/bin";
   };
 
   # Allow Sunshine to emulate mouse, keyboard, and gamepad inputs
