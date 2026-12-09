@@ -57,7 +57,8 @@
         path="$4"
         out="$5"
 
-        termcmd="${term} --class=file_chooser -e"
+        # app-id might need to be class if its an x11 terminal I think.
+        termcmd="${term} --app-id=file_chooser -e"
         cmd="yazi"
 
         if [ "$save" = "1" ]; then

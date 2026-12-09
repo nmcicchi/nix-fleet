@@ -16,7 +16,7 @@ _: {
       cursor = {
         style = "beam";
       };
-      colors = {
+      colors-dark = {
         alpha = 0.91;
       };
       key-bindings = {
@@ -28,6 +28,7 @@ _: {
         scrollback-down-line = "Control+Shift+j";
         scrollback-up-page = "Control+Shift+i";
         scrollback-down-page = "Control+Shift+u";
+        unicode-input = "none";
       };
     };
   };
