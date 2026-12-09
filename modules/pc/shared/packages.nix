@@ -21,7 +21,7 @@ let
     wiremix # audio output tui
     home-manager # dont delete this
 
-    noctalia-shell
+    #noctalia-shell
   ];
 
   nvfPkg = nvfFN pkgs;
