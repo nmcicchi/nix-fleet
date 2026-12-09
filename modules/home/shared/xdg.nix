@@ -1,4 +1,10 @@
-{ pkgs, config, ... }: {
+{
+  pkgs,
+  config,
+  term,
+  ...
+}:
+{
   xdg = {
     enable = true;
 
@@ -12,7 +18,10 @@
 
       config = {
         niri = {
-          default = ["termfilechooser" "gnome"];
+          default = [
+            "termfilechooser"
+            "gnome"
+          ];
 
           "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
           "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
@@ -48,7 +57,7 @@
         path="$4"
         out="$5"
 
-        termcmd="alacritty --class=file_chooser -e"
+        termcmd="${term} --class=file_chooser -e"
         cmd="yazi"
 
         if [ "$save" = "1" ]; then

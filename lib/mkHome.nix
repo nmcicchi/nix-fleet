@@ -2,6 +2,7 @@
   home-manager,
   self,
   inputs,
+  term ? "foot",
 }:
 target:
 {
@@ -34,6 +35,7 @@ home-manager.lib.homeManagerConfiguration {
       username
       inputs
       self
+      term
       ;
 
     loadModules = import ./load-modules.nix { inherit (pkgs') lib; };

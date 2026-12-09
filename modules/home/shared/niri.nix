@@ -3,6 +3,7 @@
   config,
   lib,
   inputs,
+  term,
   ...
 }:
 {
@@ -135,8 +136,8 @@
         "Mod+Shift+Slash".action.show-hotkey-overlay = { };
 
         "Mod+Return" = {
-          hotkey-overlay.title = "Open a Terminal: alacritty";
-          action.spawn = [ "alacritty" ];
+          hotkey-overlay.title = "Open a Terminal: ${term}";
+          action.spawn = [ term ];
         };
         "Mod+Q" = {
           hotkey-overlay.title = "Open browser: Zen";
@@ -147,7 +148,7 @@
           action.spawn = [
             "sh"
             "-c"
-            "alacritty -e yazi"
+            "${term} -e yazi"
           ];
         };
         "Mod+Shift+E" = {
@@ -155,7 +156,7 @@
           action.spawn = [
             "sh"
             "-c"
-            "alacritty -e kairo"
+            "${term} -e kairo"
           ];
         };
 
