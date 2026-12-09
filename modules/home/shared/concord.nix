@@ -23,14 +23,7 @@ in
     "${inputs.home-manager-unstable}/modules/programs/concord.nix"
   ];
 
-  sops = {
-    defaultSopsFile = self + /secrets/laptop.yaml;
-    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-    defaultSymlinkPath = "${config.home.homeDirectory}/.local/share/sops/secrets";
-    defaultSecretsMountPoint = "${config.home.homeDirectory}/.local/share/sops/secrets.d";
-
-    secrets.discord_token = { };
-  };
+  sops.secrets.discord_token = { };
 
   programs.concord = {
     enable = true;
