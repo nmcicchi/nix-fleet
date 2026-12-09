@@ -2,10 +2,11 @@
   loadModules,
   config,
   self,
+  inputs,
   ...
 }:
 {
-  imports = loadModules ./.;
+  imports = loadModules ./. ++ [ inputs.sops-nix.homeManagerModules.sops ];
 
   programs.git = {
     enable = true;
