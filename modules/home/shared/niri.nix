@@ -75,7 +75,7 @@
 
       # --- Startup Processes ---
       spawn-at-startup = [
-        { command = [ "noctalia-shell" ]; }
+        { command = [ "noctalia" ]; }
         {
           command = [
             "dbus-update-activation-environment"
@@ -164,17 +164,19 @@
         "Mod+R" = lib.mkDefault {
           hotkey-overlay.title = "Open launcher";
           action.spawn = [
-            "sh"
-            "-c"
-            "noctalia-shell ipc call launcher toggle"
+            "noctalia"
+            "msg"
+            "panel-toggle"
+            "launcher"
           ];
         };
         "Mod+S" = lib.mkDefault {
           hotkey-overlay.title = "Open control center";
           action.spawn = [
-            "sh"
-            "-c"
-            "noctalia-shell ipc call controlCenter toggle"
+            "noctalia"
+            "msg"
+            "panel-toggle"
+            "control-center"
           ];
         };
 
@@ -265,10 +267,9 @@
         };
 
         "XF86PowerOff".action.spawn = [
-          "noctalia-shell"
-          "ipc"
-          "call"
-          "lockScreen"
+          "noctalia"
+          "msg"
+          "session"
           "lock"
         ];
 

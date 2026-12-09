@@ -1,20 +1,22 @@
 {
+  self,
   inputs,
   pkgs,
-  self,
   lib,
   ...
 }:
-
 {
-  # drop this once updated to 26.11
+  # Drop this once updated to 26.11
   imports = [
-    "${inputs.home-manager-unstable}/modules/programs/noctalia.nix"
+    (inputs.home-manager-unstable + "/modules/programs/noctalia")
   ];
 
   programs.noctalia = {
     enable = true;
-    # programs.noctalia.settings accepts a Nix attrset (converted to TOML)
+    package = lib.mkDefault pkgs.unstable.noctalia;
+    systemd.enable = lib.mkDefault false;
+    checkConfig = true;
+
     settings = {
       colorSchemes = {
         darkMode = lib.mkDefault true;
@@ -33,13 +35,26 @@
         density = lib.mkDefault "spacious";
         position = lib.mkDefault "top";
         backgroundOpacity = lib.mkDefault 0.24;
+        widgetSpacing = lib.mkDefault 6;
+        showCapsule = lib.mkDefault true;
+        outerCorners = lib.mkDefault true;
         monitors = lib.mkDefault [
           "eDP-1"
           "DP-3"
           "HDMI-A-1"
         ];
+        screenOverrides = lib.mkDefault [
+          {
+            enabled = false;
+            name = "DP-3";
+          }
+          {
+            enabled = false;
+            name = "HDMI-A-1";
+          }
+        ];
         widgets = {
-          left = [
+          left = lib.mkDefault [
             {
               id = "Workspace";
               labelMode = "index";
@@ -60,8 +75,15 @@
               showCpuTemp = true;
               showMemoryUsage = true;
             }
+            {
+              id = "plugin:catwalk";
+              defaultSettings = {
+                hideBackground = false;
+                minimumThreshold = 10;
+              };
+            }
           ];
-          center = [
+          center = lib.mkDefault [
             {
               id = "Clock";
               clockColor = "primary";
@@ -74,7 +96,7 @@
               width = 150;
             }
           ];
-          right = [
+          right = lib.mkDefault [
             {
               id = "Tray";
               drawerEnabled = true;
@@ -89,6 +111,48 @@
               displayMode = "graphic-clean";
               hideIfNotDetected = true;
             }
+            {
+              id = "plugin:sticky-notes";
+              defaultSettings = {
+                githubGistId = "";
+                githubToken = "";
+                notes = "[]";
+                syncEnabled = false;
+              };
+            }
+            {
+              id = "plugin:privacy-indicator";
+              defaultSettings = {
+                activeColor = "primary";
+                camFilterRegex = "";
+                enableToast = true;
+                hideInactive = false;
+                iconSpacing = 4;
+                inactiveColor = "none";
+                micFilterRegex = "";
+                removeMargins = false;
+              };
+            }
+            {
+              id = "plugin:tailscale";
+              defaultSettings = {
+                compactMode = false;
+                defaultPeerAction = "copy-ip";
+                hideDisconnected = false;
+                hideMullvadExitNodes = true;
+                loginServer = "";
+                pingCount = 5;
+                refreshInterval = 5000;
+                showIpAddress = true;
+                showPeerCount = true;
+                showSearchBar = false;
+                sshUsername = "";
+                taildropDownloadDir = "~/Downloads";
+                taildropEnabled = true;
+                taildropReceiveMode = "operator";
+                terminalCommand = "";
+              };
+            }
           ];
         };
       };
@@ -96,35 +160,16 @@
       wallpaper = {
         enabled = lib.mkDefault true;
         automationEnabled = lib.mkDefault true;
-        directory = lib.mkDefault self + "/nix-fleet/assets/wallpapers";
+        directory = lib.mkDefault (self + "/assets/wallpapers");
         randomIntervalSec = lib.mkDefault 3780;
         setWallpaperOnAllMonitors = lib.mkDefault true;
         wallpaperChangeMode = lib.mkDefault "random";
       };
     };
-
-    # Add any CLI dependencies your plugins shell out to
-    extraPackages = with pkgs; [
-      wl-clipboard
-      cliphist
-    ];
-
-    plugins = {
-      sources = lib.mkDefault [
-        {
-          enabled = true;
-          name = "Noctalia Official Plugins";
-          path = "${inputs.noctalia-plugins}";
-        }
-      ];
-
-      states = {
-        catwalk.enabled = lib.mkDefault true;
-        privacy-indicator.enabled = lib.mkDefault true;
-        sticky-notes.enabled = lib.mkDefault true;
-        tailscale.enabled = lib.mkDefault true;
-        web-search.enabled = lib.mkDefault true;
-      };
-    };
   };
+
+  home.packages = with pkgs; [
+    wl-clipboard
+    cliphist
+  ];
 }
