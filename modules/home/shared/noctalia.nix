@@ -31,13 +31,16 @@
           enable_builtin_templates = true;
           builtin_ids = [
             # built in
-            "Alacritty"
-            "Btop"
-            "Foot"
-            "GTK 3"
-            "GTK 4"
-            "Niri"
-            # community
+            "alacritty"
+            "btop"
+            "foot"
+            "gtk3"
+            "gtk4"
+            "niri"
+          ];
+
+          enable_community_templates = true;
+          community_ids = [
             "zen-browser"
             "zed"
             "yazi"
@@ -91,25 +94,12 @@
         background_opacity = 0.24;
         widget_spacing = 6;
 
-        # v4 barType = "floating" (marginVertical/Horizontal = 3)
         margin_edge = 3;
         margin_ends = 3;
         concave_edge_corners = false; # needs margin_edge = 0, so off while floating
 
-        # v4 showCapsule = true, capsuleOpacity = 1
         capsule = true;
         capsule_opacity = 1.0;
-
-        # v4 screenOverrides: bar disabled on DP-3 and HDMI-A-1
-        monitor = {
-          "DP-3" = {
-            match = "DP-3";
-            enabled = false;
-          };
-          "HDMI-A-1" = {
-            match = "HDMI-A-1";
-            enabled = false;
-          };
         };
 
         start = [

@@ -59,4 +59,21 @@ in
       };
     };
   };
+
+  xdg.desktopEntries.concord = {
+    name = "Concord";
+    genericName = "Discord TUI Client";
+    comment = "Terminal user interface client for Discord";
+    exec = "${wrappedPkg}/bin/concord";
+    terminal = true;
+    categories = [
+      "Network"
+      "InstantMessaging"
+      "Chat"
+    ];
+    settings = {
+      Keywords = "discord;chat;tui;messaging;";
+      StartupNotify = "false";
+    };
+  };
 }
