@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, term, ... }:
 let
   leader = "alt";
 in
@@ -59,7 +59,7 @@ in
           };
         };
         env = {
-          TERM = "alacritty";
+          TERM = term;
         };
         font_family = "FiraCode Nerd Font";
         font_features = null;

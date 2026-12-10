@@ -3,11 +3,12 @@
   config,
   lib,
   inputs,
+  term,
   ...
 }:
 {
+  # needs refactoring when updated to 26.11, flake can be dropped
   imports = [ inputs.niri.homeModules.niri ];
-  #imports = [ "${inputs.home-manager-unstable}/modules/wayland/niri.nix" ]; I have no idea if this is the right import
 
   programs.niri = {
     enable = true;
@@ -74,7 +75,7 @@
 
       # --- Startup Processes ---
       spawn-at-startup = [
-        { command = [ "noctalia-shell" ]; }
+        { command = [ "noctalia" ]; }
         {
           command = [
             "dbus-update-activation-environment"
@@ -135,8 +136,8 @@
         "Mod+Shift+Slash".action.show-hotkey-overlay = { };
 
         "Mod+Return" = {
-          hotkey-overlay.title = "Open a Terminal: alacritty";
-          action.spawn = [ "alacritty" ];
+          hotkey-overlay.title = "Open a Terminal: ${term}";
+          action.spawn = [ term ];
         };
         "Mod+Q" = {
           hotkey-overlay.title = "Open browser: Zen";
@@ -147,7 +148,7 @@
           action.spawn = [
             "sh"
             "-c"
-            "alacritty -e yazi"
+            "${term} -e yazi"
           ];
         };
         "Mod+Shift+E" = {
@@ -155,7 +156,7 @@
           action.spawn = [
             "sh"
             "-c"
-            "alacritty -e kairo"
+            "${term} -e kairo"
           ];
         };
 
@@ -163,17 +164,19 @@
         "Mod+R" = lib.mkDefault {
           hotkey-overlay.title = "Open launcher";
           action.spawn = [
-            "sh"
-            "-c"
-            "noctalia-shell ipc call launcher toggle"
+            "noctalia"
+            "msg"
+            "panel-toggle"
+            "launcher"
           ];
         };
         "Mod+S" = lib.mkDefault {
           hotkey-overlay.title = "Open control center";
           action.spawn = [
-            "sh"
-            "-c"
-            "noctalia-shell ipc call controlCenter toggle"
+            "noctalia"
+            "msg"
+            "panel-toggle"
+            "control-center"
           ];
         };
 
@@ -264,10 +267,9 @@
         };
 
         "XF86PowerOff".action.spawn = [
-          "noctalia-shell"
-          "ipc"
-          "call"
-          "lockScreen"
+          "noctalia"
+          "msg"
+          "session"
           "lock"
         ];
 

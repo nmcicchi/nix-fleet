@@ -2,7 +2,6 @@
   pkgs,
   lib,
   config,
-  self,
   inputs,
   ...
 }:
@@ -23,14 +22,7 @@ in
     "${inputs.home-manager-unstable}/modules/programs/concord.nix"
   ];
 
-  sops = {
-    defaultSopsFile = self + /secrets/laptop.yaml;
-    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-    defaultSymlinkPath = "${config.home.homeDirectory}/.local/share/sops/secrets";
-    defaultSecretsMountPoint = "${config.home.homeDirectory}/.local/share/sops/secrets.d";
-
-    secrets.discord_token = { };
-  };
+  sops.secrets.discord_token = { };
 
   programs.concord = {
     enable = true;
@@ -65,6 +57,23 @@ in
         microphone_volume = 100;
         voice_output_volume = 100;
       };
+    };
+  };
+
+  xdg.desktopEntries.concord = {
+    name = "Concord";
+    genericName = "Discord TUI Client";
+    comment = "Terminal user interface client for Discord";
+    exec = "${wrappedPkg}/bin/concord";
+    terminal = true;
+    categories = [
+      "Network"
+      "InstantMessaging"
+      "Chat"
+    ];
+    settings = {
+      Keywords = "discord;chat;tui;messaging;";
+      StartupNotify = "false";
     };
   };
 }

@@ -232,12 +232,7 @@
             inputs.sops-nix.homeManagerModules.sops
           ];
         };
-        "nic@cedar" = {
-          modules = [
-            # does this do anything? I dont think so
-            inputs.sops-nix.homeManagerModules.sops
-          ];
-        };
+        "nic@cedar" = { };
       };
     };
 }

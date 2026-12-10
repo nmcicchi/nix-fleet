@@ -135,7 +135,6 @@ in
       # Native Zen Spaces with custom icons
       spaces = {
 
-        # THESE SVGS ARE NOT WORKING
         "General" = {
           id = "6020ca97-2c4a-4e27-9d8a-df0a17391eab";
           position = 1000;
