@@ -20,8 +20,7 @@ let
     tailspin # log highlighter
     wiremix # audio output tui
     home-manager # dont delete this
-
-    #noctalia-shell
+    zmk-studio # keyboard
   ];
 
   nvfPkg = nvfFN pkgs;
