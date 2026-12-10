@@ -26,9 +26,7 @@
         wallpaper_scheme = "m3-content"; # v4 generationMethod = "content"
         sync_color_scheme = true; # v4 syncGsettings = true
 
-        # v4 "templates.activeTemplates". v5 template IDs may differ from v4;
         # check with `noctalia theme --list-templates` and adjust.
-        # Not carried over: code, zenBrowser (look for community templates).
         templates = {
           enable_builtin_templates = true;
           builtin_ids = [
@@ -125,7 +123,7 @@
         ];
         end = [
           "tray"
-          "theme_mode"
+          "wallpaper"
           "privacy"
           "notifications"
           "battery"
@@ -192,7 +190,6 @@
           drawer = true;
         };
 
-        # v4 Battery displayMode "graphic-clean"
         battery = {
           display_mode = "graphic";
           show_label = false;
@@ -201,6 +198,8 @@
         privacy = {
           hide_inactive = true;
         };
+
+        wallpaper = { };
       };
     };
   };
