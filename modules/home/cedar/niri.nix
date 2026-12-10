@@ -1,7 +1,8 @@
 { lib, ... }:
 {
   programs.niri.settings = {
-    input.keyboard.xkb.options = "caps:swapescape,altwin:swap_alt_win";
+    #input.keyboard.xkb.options = "caps:swapescape,altwin:swap_alt_win";
+    input.keyboard.xkb.options = "";
 
     outputs = {
       # Keep dummy HDMI off during normal niri usage
