@@ -26,8 +26,9 @@ home-manager.lib.homeManagerConfiguration {
         stateVersion = "26.05";
       };
     }
-    ../modules/home/shared
-    ../modules/home/${hostname}
+    (self + /modules/home/shared)
+    (self + /modules/home/${hostname})
+    inputs.sops-nix.homeManagerModules.sops
   ];
   extraSpecialArgs = {
     inherit

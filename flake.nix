@@ -227,11 +227,7 @@
       };
 
       homeConfigurations = builtins.mapAttrs (target: config: mkHome target config) {
-        "nic@lotus" = {
-          modules = [
-            inputs.sops-nix.homeManagerModules.sops
-          ];
-        };
+        "nic@lotus" = { };
         "nic@cedar" = { };
       };
     };

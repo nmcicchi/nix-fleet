@@ -94,13 +94,13 @@
         background_opacity = 0.24;
         widget_spacing = 6;
 
+        # v4 barType = "floating" (marginVertical/Horizontal = 3)
         margin_edge = 3;
         margin_ends = 3;
         concave_edge_corners = false; # needs margin_edge = 0, so off while floating
 
         capsule = true;
         capsule_opacity = 1.0;
-        };
 
         start = [
           "workspaces"
