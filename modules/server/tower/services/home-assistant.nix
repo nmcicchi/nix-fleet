@@ -1,4 +1,9 @@
-{ fleetSettings, pkgs, ... }:
+{
+  fleetSettings,
+  pkgs,
+  podImages,
+  ...
+}:
 let
   user = "home-automation";
   cfg = fleetSettings.sequoia.users.${user};
@@ -61,8 +66,8 @@ in
     containers = {
       homeassistant = {
         podman.user = user;
-        image = "ghcr.io/home-assistant/home-assistant:stable";
-        pull = "newer";
+        image = podImages.homeassistant;
+        pull = "missing";
         autoStart = true;
         extraOptions = [
           "--network=host"
@@ -82,8 +87,8 @@ in
 
       mosquitto = {
         podman.user = user;
-        image = "eclipse-mosquitto:2";
-        pull = "newer";
+        image = podImages.mosquitto;
+        pull = "missing";
         autoStart = true;
         ports = [
           "127.0.0.1:${mqttPort}:1883"

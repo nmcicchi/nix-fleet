@@ -172,6 +172,9 @@
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
           ];
+          extraSpecialArgs = {
+            podImages = import ./pod-images.nix;
+          };
         };
 
         juniper = mkHost {

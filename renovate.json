@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on Monday"],
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "5 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pod-images\\.nix$/"],
+      "matchStrings": [
+        "\\s+[a-zA-Z0-9_-]+\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"]+)\";"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": ["docker"],
+      "allowedVersions": "/^[0-9]+\\.[0-9]+(\\.[0-9]+)?$/",
+      "ignoreUnstable": true
+    }
+  ]
+}
