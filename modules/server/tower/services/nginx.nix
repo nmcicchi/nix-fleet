@@ -43,12 +43,12 @@ let
       };
     };
 
-    "homeassistant.home" = {
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:${toString fleetSettings.sequoia.ports.homeassistant}";
-        proxyWebsockets = true;
-      };
-    };
+    #"homeassistant.home" = {
+    #  locations."/" = {
+    #    proxyPass = "http://127.0.0.1:${toString fleetSettings.sequoia.ports.homeassistant}";
+    #    proxyWebsockets = true;
+    #  };
+    #};
 
     "adguard.home" = {
       locations."/" = {
