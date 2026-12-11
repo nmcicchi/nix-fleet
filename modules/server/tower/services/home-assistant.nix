@@ -1,11 +1,12 @@
-{ fleetSettings, pkgs, ... }: let
+{ fleetSettings, pkgs, ... }:
+let
   user = "home-automation";
   cfg = fleetSettings.sequoia.users.${user};
 
   # container UID N (N >= 1) == subStart + N - 1.
   mosqHostId = toString (cfg.subStart + 1883 - 1); # eclipse-mosquitto runs as uid 1883
-  hassUid = toString cfg.uid;                      # HA runs as container root
-  z2mHostId = toString cfg.uid;                    # z2m runs as container root
+  hassUid = toString cfg.uid; # HA runs as container root
+  z2mHostId = toString cfg.uid; # z2m runs as container root
 
   mqttPort = toString fleetSettings.sequoia.ports.mosquitto;
   z2mPort = toString fleetSettings.sequoia.ports.zigbee;
@@ -38,7 +39,8 @@
       enabled: true
     onboarding: false
   '';
-in {
+in
+{
   imports = [
     (import ../../../../lib/mkPod.nix {
       name = user;
@@ -49,7 +51,9 @@ in {
   # Give the rootless user access to host serial devices
   users.users.${user}.extraGroups = [ "dialout" ];
 
-  environment.persistence."/persist" = { directories = [ "var/lib/home-automation" ]; };
+  environment.persistence."/persist" = {
+    directories = [ "var/lib/home-automation" ];
+  };
 
   virtualisation.oci-containers = {
     backend = "podman";
@@ -133,6 +137,14 @@ in {
     "Z /var/lib/home-automation/zigbee2mqtt - ${z2mHostId} ${z2mHostId} -"
     "C /var/lib/home-automation/zigbee2mqtt/configuration.yaml 0644 ${z2mHostId} ${z2mHostId} - ${z2mConf}"
   ];
+
+  my.reverseProxy = {
+    vhosts.homeassistant = {
+      enable = true;
+      websockets = true;
+    };
+    tls.enable = true;
+  };
 
   networking.firewall.allowedTCPPorts = [ fleetSettings.sequoia.ports.homeassistant ];
 }
