@@ -106,13 +106,16 @@
           "workspaces"
           "active_window"
           "group:sysmon"
+          "cat"
         ];
         center = [
+          "bongocat"
           "clock"
           "audio_visualizer"
         ];
         end = [
           "tailnet"
+          "nixos-updates"
           "tray"
           "wallpaper"
           "privacy"
@@ -120,7 +123,6 @@
           "battery"
         ];
 
-        # v4 SystemMonitor (compact) showed cpu + temp + memory in one pill
         capsule_group = [
           {
             id = "sysmon";
@@ -132,12 +134,6 @@
         ];
       };
 
-      plugins = {
-        auto_update = "none";
-        enabled = [
-          "rylos/tailnet"
-        ];
-      };
       # ── Widgets ─────────────────────────────────────────────────────────────
       widget = {
         workspaces = {
@@ -159,7 +155,6 @@
           title_scroll = "on_hover";
         };
 
-        # v4 SystemMonitor split into one widget per stat (v5 sysmon = one stat)
         cpu = {
           type = "sysmon";
           stat = "cpu_usage";
@@ -180,7 +175,7 @@
           width = 150;
           color_1 = "primary";
           color_2 = "primary";
-          show_when_idle = false; # v4 hideWhenIdle = true
+          show_when_idle = false;
         };
 
         tray = {
@@ -205,6 +200,38 @@
           show_count = true;
           show_ip = false;
           hide_not_installed = false;
+        };
+
+        nixos-updates = {
+          type = "dmopp/nixos-updates:updates";
+          show_count = true;
+          show_zero = false;
+          hide_when_up_to_date = false;
+        };
+
+        bongocat = {
+          type = "noctalia/bongocat:cat";
+        };
+
+        cat = {
+          type = "dotnetrob/cat:cat";
+        };
+      };
+
+      plugins = {
+        auto_update = "none";
+        enabled = [
+          "rylos/tailnet"
+          "dmopp/nixos-updates"
+          "noctalia/bongocat"
+          "dotnetrob/cat"
+        ];
+      };
+
+      plugin_settings = {
+        "dmopp/nixos-updates" = {
+          flake_dir = "~/nix-fleet";
+          check_interval_hours = 6;
         };
       };
     };
