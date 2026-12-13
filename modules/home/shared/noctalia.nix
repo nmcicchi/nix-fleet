@@ -112,6 +112,7 @@
           "audio_visualizer"
         ];
         end = [
+          "tailnet"
           "tray"
           "wallpaper"
           "privacy"
@@ -131,6 +132,12 @@
         ];
       };
 
+      plugins = {
+        auto_update = "none";
+        enabled = [
+          "rylos/tailnet"
+        ];
+      };
       # ── Widgets ─────────────────────────────────────────────────────────────
       widget = {
         workspaces = {
@@ -190,6 +197,15 @@
         };
 
         wallpaper = { };
+
+        # Community plugins
+        tailnet = {
+          type = "rylos/tailnet:bar";
+          # Optional bar-widget settings supported by rylos/tailnet:
+          show_count = true;
+          show_ip = false;
+          hide_not_installed = false;
+        };
       };
     };
   };
