@@ -65,8 +65,7 @@ in
     name = "Concord";
     genericName = "Discord TUI Client";
     comment = "Terminal user interface client for Discord";
-    #exec = "${wrappedPkg}/bin/concord";
-    exec = "${term} concord";
+    exec = "${wrappedPkg}/bin/concord";
     terminal = true;
     categories = [
       "Network"
