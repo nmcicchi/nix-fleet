@@ -137,6 +137,7 @@
       shell = {
         panel = {
           launcher_placement = "floating";
+          launcher_position = "top_center";
           open_near_click_launcher = false;
           open_near_click_control_center = true;
         };
@@ -145,7 +146,6 @@
           layout = "full";
           default_view = "all";
           search_position = "bottom";
-          position = "follow bar";
           provider_prefix = "/";
           providers = {
             calculator = {
