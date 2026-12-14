@@ -13,20 +13,19 @@
 
   programs.noctalia = {
     enable = true;
-    package = lib.mkDefault pkgs.unstable.noctalia;
+    package = pkgs.unstable.noctalia;
     systemd.enable = lib.mkDefault false;
     checkConfig = true;
 
     settings = {
 
-      # ── Theme (v4: colorSchemes) ────────────────────────────────────────────
+      # ── Theme ────────────────────────────────────────────
       theme = {
         mode = "dark";
-        source = "wallpaper"; # v4 useWallpaperColors = true
-        wallpaper_scheme = "m3-content"; # v4 generationMethod = "content"
-        sync_color_scheme = true; # v4 syncGsettings = true
+        source = "wallpaper";
+        wallpaper_scheme = "m3-content";
+        sync_color_scheme = true;
 
-        # check with `noctalia theme --list-templates` and adjust.
         templates = {
           enable_builtin_templates = true;
           builtin_ids = [
@@ -134,6 +133,57 @@
         ];
       };
 
+      # --- Launcher ----------------------------------------------------------
+      shell = {
+        panel = {
+          launcher_placement = "floating";
+          open_near_click_launcher = false;
+          open_near_click_control_center = true;
+        };
+
+        launcher = {
+          layout = "full";
+          default_view = "all";
+          search_position = "bottom";
+          position = "follow bar";
+          provider_prefix = "/";
+          providers = {
+            calculator = {
+              prefix = "calc";
+              global = true;
+            };
+            emoji = {
+              prefix = "emo";
+            };
+            panels = {
+              prefix = "pan";
+            };
+            session = {
+              prefix = "session";
+              global = false;
+            };
+            wallpaper = {
+              prefix = "wall";
+            };
+            windows = {
+              prefix = "win";
+            };
+          };
+        };
+      };
+
+      # --- Control Center ----------------------------------------------------
+      control_center = {
+        sidebar = "compact";
+        width = 700;
+        show_shortcut_labels = true;
+        show_session_button = true;
+        hidden_tabs = [ ];
+        media = {
+          show_visualizer = true;
+        };
+      };
+
       # ── Widgets ─────────────────────────────────────────────────────────────
       widget = {
         workspaces = {
@@ -218,6 +268,7 @@
         };
       };
 
+      # --- Plugins -----------------------------------------------------------
       plugins = {
         auto_update = "none";
         enabled = [
@@ -225,6 +276,12 @@
           "dmopp/nixos-updates"
           "noctalia/bongocat"
           "dotnetrob/cat"
+          "knyrps/nix-search"
+          "blackbartblues/audio-switcher"
+          "rylos/remmina"
+          "weinguyen/shell-command"
+          "notfinaldev/web-search"
+          "cleboost/zed-provider"
         ];
       };
 
@@ -232,6 +289,21 @@
         "dmopp/nixos-updates" = {
           flake_dir = "~/nix-fleet";
           check_interval_hours = 6;
+        };
+
+        "notfinaldev/web-search" = {
+          provider = "brave";
+          search_priority = "relevance";
+          links = [
+            "GitHub. https://github.com"
+            "NixOS Search. https://search.nixos.org"
+            "Tailscale Admin. https://login.tailscale.com/admin/machines"
+            "YouTube. https://www.youtube.com"
+            "Gemini. https://gemini.google.com"
+            "Chat. https://chatgpt.com"
+            "Claude. https:// claude.ai"
+            "Home. https://homeassistant.home"
+          ];
         };
       };
     };
@@ -245,7 +317,11 @@
   ];
 
   home.packages = with pkgs; [
-    wl-clipboard
+    nix-search-tv # required for nix-search plugin
+    libpulseaudio # required for audio switcher
+    bluez # required for audio switcher
+    sqlite # required for zed projects plugin
     cliphist
+    wl-clipboard
   ];
 }
