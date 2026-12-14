@@ -82,9 +82,9 @@ in
       ui_font_size = 15;
 
       theme = {
-        mode = "dark";
-        dark = "One Dark";
-        light = "One Light";
+        mode = "system";
+        dark = "Noctalia Dark";
+        light = "Noctalia Light";
       };
 
       telemetry = {

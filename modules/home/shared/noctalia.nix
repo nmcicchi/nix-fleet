@@ -13,20 +13,19 @@
 
   programs.noctalia = {
     enable = true;
-    package = lib.mkDefault pkgs.unstable.noctalia;
+    package = pkgs.unstable.noctalia;
     systemd.enable = lib.mkDefault false;
     checkConfig = true;
 
     settings = {
 
-      # ── Theme (v4: colorSchemes) ────────────────────────────────────────────
+      # ── Theme ────────────────────────────────────────────
       theme = {
         mode = "dark";
-        source = "wallpaper"; # v4 useWallpaperColors = true
-        wallpaper_scheme = "m3-content"; # v4 generationMethod = "content"
-        sync_color_scheme = true; # v4 syncGsettings = true
+        source = "wallpaper";
+        wallpaper_scheme = "m3-content";
+        sync_color_scheme = true;
 
-        # check with `noctalia theme --list-templates` and adjust.
         templates = {
           enable_builtin_templates = true;
           builtin_ids = [
@@ -106,12 +105,16 @@
           "workspaces"
           "active_window"
           "group:sysmon"
+          "cat"
         ];
         center = [
+          "bongocat"
           "clock"
           "audio_visualizer"
         ];
         end = [
+          "tailnet"
+          "nixos-updates"
           "tray"
           "wallpaper"
           "privacy"
@@ -119,7 +122,6 @@
           "battery"
         ];
 
-        # v4 SystemMonitor (compact) showed cpu + temp + memory in one pill
         capsule_group = [
           {
             id = "sysmon";
@@ -129,6 +131,57 @@
             ];
           }
         ];
+      };
+
+      # --- Launcher ----------------------------------------------------------
+      shell = {
+        panel = {
+          launcher_placement = "floating";
+          open_near_click_launcher = false;
+          open_near_click_control_center = true;
+        };
+
+        launcher = {
+          layout = "full";
+          default_view = "all";
+          search_position = "bottom";
+          position = "follow bar";
+          provider_prefix = "/";
+          providers = {
+            calculator = {
+              prefix = "calc";
+              global = true;
+            };
+            emoji = {
+              prefix = "emo";
+            };
+            panels = {
+              prefix = "pan";
+            };
+            session = {
+              prefix = "session";
+              global = false;
+            };
+            wallpaper = {
+              prefix = "wall";
+            };
+            windows = {
+              prefix = "win";
+            };
+          };
+        };
+      };
+
+      # --- Control Center ----------------------------------------------------
+      control_center = {
+        sidebar = "compact";
+        width = 700;
+        show_shortcut_labels = true;
+        show_session_button = true;
+        hidden_tabs = [ ];
+        media = {
+          show_visualizer = true;
+        };
       };
 
       # ── Widgets ─────────────────────────────────────────────────────────────
@@ -152,7 +205,6 @@
           title_scroll = "on_hover";
         };
 
-        # v4 SystemMonitor split into one widget per stat (v5 sysmon = one stat)
         cpu = {
           type = "sysmon";
           stat = "cpu_usage";
@@ -173,7 +225,7 @@
           width = 150;
           color_1 = "primary";
           color_2 = "primary";
-          show_when_idle = false; # v4 hideWhenIdle = true
+          show_when_idle = false;
         };
 
         tray = {
@@ -190,6 +242,69 @@
         };
 
         wallpaper = { };
+
+        # Community plugins
+        tailnet = {
+          type = "rylos/tailnet:bar";
+          # Optional bar-widget settings supported by rylos/tailnet:
+          show_count = true;
+          show_ip = false;
+          hide_not_installed = false;
+        };
+
+        nixos-updates = {
+          type = "dmopp/nixos-updates:updates";
+          show_count = true;
+          show_zero = false;
+          hide_when_up_to_date = false;
+        };
+
+        bongocat = {
+          type = "noctalia/bongocat:cat";
+        };
+
+        cat = {
+          type = "dotnetrob/cat:cat";
+        };
+      };
+
+      # --- Plugins -----------------------------------------------------------
+      plugins = {
+        auto_update = "none";
+        enabled = [
+          "rylos/tailnet"
+          "dmopp/nixos-updates"
+          "noctalia/bongocat"
+          "dotnetrob/cat"
+          "knyrps/nix-search"
+          "blackbartblues/audio-switcher"
+          "rylos/remmina"
+          "weinguyen/shell-command"
+          "notfinaldev/web-search"
+          "cleboost/zed-provider"
+        ];
+      };
+
+      plugin_settings = {
+        "dmopp/nixos-updates" = {
+          flake_dir = "~/nix-fleet";
+          check_interval_hours = 6;
+        };
+
+        "notfinaldev/web-search" = {
+          provider = "brave";
+          search_priority = "relevance";
+          links = [
+            "GitHub. https://github.com"
+            "NixOS Search. https://search.nixos.org"
+            "Tailscale Admin. https://login.tailscale.com/admin/machines"
+            "YouTube. https://www.youtube.com"
+            "Gemini. https://gemini.google.com"
+            "Chat. https://chatgpt.com"
+            "Claude. https:// claude.ai"
+            "Home. https://homeassistant.home"
+          ];
+        };
       };
     };
   };
@@ -202,7 +317,11 @@
   ];
 
   home.packages = with pkgs; [
-    wl-clipboard
+    nix-search-tv # required for nix-search plugin
+    libpulseaudio # required for audio switcher
+    bluez # required for audio switcher
+    sqlite # required for zed projects plugin
     cliphist
+    wl-clipboard
   ];
 }

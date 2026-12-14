@@ -1,4 +1,4 @@
-_: {
+{ config, ... }: {
   programs.foot = {
     enable = true;
     server.enable = true; # Launch windows via `footclient` for near-instant startup
@@ -6,6 +6,7 @@ _: {
       main = {
         font = "FiraCode Nerd Font:size=12.5";
         pad = "10x10";
+        include = "${config.xdg.configHome}/foot/themes/noctalia";
       };
       csd = {
         preferred = "none";
