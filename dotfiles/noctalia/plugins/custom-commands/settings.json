@@ -1,9 +1,0 @@
-{
-  "commands": [
-    {
-      "name": "File Manager",
-      "command": "xdg-open ~",
-      "icon": "folder"
-    }
-  ]
-}

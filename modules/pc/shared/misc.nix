@@ -38,13 +38,8 @@
   environment.systemPackages = with pkgs; [
     vial
   ];
-  services.udev.packages = [
-    (pkgs.writeTextFile {
-      name = "vial-udev-rules";
-      destination = "/etc/udev/rules.d/59-vial.rules";
-      text = ''
-        KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-      '';
-    })
-  ];
+  services.udev.extraRules = ''
+    # Keebart Corne Choc Pro
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="feed", ATTRS{idProduct}=="0000", MODE="0660", GROUP="users", TAG+="uaccess"
+  '';
 }
