@@ -17,13 +17,16 @@
 
       dns = {
         port = fleetSettings.sequoia.ports.adguard.dns;
-        bind_hosts = [ 
+        bind_hosts = [
           fleetSettings.sequoia.lan
           fleetSettings.sequoia.tail
         ];
 
-        private_networks = [ "100.64.0.0/10" "192.168.4.0/22" ];
-        
+        private_networks = [
+          "100.64.0.0/10"
+          "192.168.4.0/22"
+        ];
+
         bootstrap_dns = [
           "1.1.1.1"
           "9.9.9.9"
@@ -36,7 +39,6 @@
       };
       filtering = {
         filtering_enabled = true;
-
 
         filters = [
           {
@@ -65,5 +67,13 @@
   networking.firewall = {
     allowedUDPPorts = [ fleetSettings.sequoia.ports.adguard.dns ];
     allowedTCPPorts = [ fleetSettings.sequoia.ports.adguard.http ];
+  };
+
+  my.reverseProxy = {
+    vhosts.adguard = {
+      enable = true;
+      port = fleetSettings.sequoia.ports.adguard.web;
+    };
+    tls.enable = true;
   };
 }

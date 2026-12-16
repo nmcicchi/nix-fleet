@@ -74,7 +74,7 @@
       glances = 61208;
       nginx = 80;
       adguard = {
-        http = 3080;
+        web = 3080;
         dns = 53;
       };
       ntfy = 2586;

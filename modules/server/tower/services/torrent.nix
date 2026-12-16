@@ -300,4 +300,9 @@ in
       };
     };
   };
+
+  my.reverseProxy = {
+    vhosts.qbit.enable = true;
+    tls.enable = true;
+  };
 }

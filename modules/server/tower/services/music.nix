@@ -55,4 +55,12 @@ in
   systemd.tmpfiles.rules = [
     "d /media/music 0775 lidarr media -"
   ];
+
+  my.reverseProxy = {
+    vhosts = {
+      navidrome.enable = true;
+      lidarr.enable = true;
+    };
+    tls.enable = true;
+  };
 }

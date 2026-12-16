@@ -6,7 +6,7 @@ _: {
 
       profiles.home = {
         user_id = "@nic:matrix.home";
-        url = "https://matrix.home";
+        url = "http://matrix.home";
       };
 
       settings = {

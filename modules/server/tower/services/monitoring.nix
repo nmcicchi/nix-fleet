@@ -1,4 +1,11 @@
-{ pkgs, fleetSettings, config, lib, ... }: {
+{
+  pkgs,
+  fleetSettings,
+  config,
+  lib,
+  ...
+}:
+{
   # glances for system metrics
   services.glances = {
     enable = true;
@@ -17,29 +24,35 @@
         # Scrape local host
         {
           job_name = "sequoia";
-          static_configs = [{ targets = [ "127.0.0.1:${toString fleetSettings.sequoia.ports.prometheus.exporter}" ]; }];
+          static_configs = [
+            { targets = [ "127.0.0.1:${toString fleetSettings.sequoia.ports.prometheus.exporter}" ]; }
+          ];
         }
         # Scrape docker container resource states
         {
           job_name = "sequoia-containers";
-          static_configs = [{ targets = [ "127.0.0.1:8081" ]; }];
+          static_configs = [ { targets = [ "127.0.0.1:8081" ]; } ];
         }
         # Checks mc containers
         {
           job_name = "minecraft-lan-bridge";
-          static_configs = [{
-            targets = [
-              fleetSettings.sequoia.containers.mc-ts.lan
-              fleetSettings.sequoia.containers.mc-ts.lan
-            ];
-          }];
+          static_configs = [
+            {
+              targets = [
+                fleetSettings.sequoia.containers.mc-ts.lan
+                fleetSettings.sequoia.containers.mc-ts.lan
+              ];
+            }
+          ];
         }
         # Checks juniper
         {
           job_name = "juniper";
-          static_configs = [{
-            targets = [ (fleetSettings.juniper.lan + ":${toString fleetSettings.juniper.ports.prometheus}") ];
-          }];
+          static_configs = [
+            {
+              targets = [ (fleetSettings.juniper.lan + ":${toString fleetSettings.juniper.ports.prometheus}") ];
+            }
+          ];
         }
       ];
     };
@@ -85,7 +98,7 @@
                 name = "node-exporter-dashboard";
                 src = pkgs.fetchurl {
                   url = "https://grafana.com/api/dashboards/1860/revisions/37/download";
-                  sha256 = "sha256-1DE1aaanRHHeCOMWDGdOS1wBXxOF84UXAjJzT5Ek6mM="; 
+                  sha256 = "sha256-1DE1aaanRHHeCOMWDGdOS1wBXxOF84UXAjJzT5Ek6mM=";
                 };
                 dontUnpack = true;
                 installPhase = ''
@@ -133,11 +146,22 @@
         "/run/docker.sock"
         "/sys/fs/cgroup"
       ];
-      
+
       # Ensure systemd allows mount namespacing to succeed even if paths are busy
       MountFlags = "shared";
     };
   };
 
-  networking.firewall.allowedTCPPorts = with fleetSettings.sequoia.ports; [ glances grafana ];
+  networking.firewall.allowedTCPPorts = with fleetSettings.sequoia.ports; [
+    glances
+    grafana
+  ];
+
+  my.reverseProxy = {
+    vhosts = {
+      glances.enable = true;
+      grafana.enable = true;
+    };
+    tls.enable = true;
+  };
 }

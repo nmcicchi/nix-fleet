@@ -1,10 +1,12 @@
-{ fleetSettings, ... }: let 
+{ fleetSettings, ... }:
+let
   user = "library";
   cfg = fleetSettings.sequoia.users.library;
 
   puid = 1000;
   hostId = toString (cfg.subStart + puid - 1);
-in {
+in
+{
 
   imports = [
     (import ../../../../lib/mkPod.nix {
@@ -15,8 +17,18 @@ in {
 
   environment.persistence."/persist" = {
     directories = [
-      { directory = "/var/lib/cwa"; inherit user; group = user; mode = "0750"; }
-      { directory = "/var/lib/kavita"; inherit user; group = user; mode = "0750"; }
+      {
+        directory = "/var/lib/cwa";
+        inherit user;
+        group = user;
+        mode = "0750";
+      }
+      {
+        directory = "/var/lib/kavita";
+        inherit user;
+        group = user;
+        mode = "0750";
+      }
     ];
   };
 
@@ -73,4 +85,12 @@ in {
     "d /media/ebooks 0775 ${hostId} ${hostId} -"
     "Z /media/ebooks 0775 ${hostId} ${hostId} -"
   ];
+
+  my.reverseProxy = {
+    vhosts = {
+      kavita.enable = true;
+      cwa.enable = true;
+    };
+    tls.enable = true;
+  };
 }

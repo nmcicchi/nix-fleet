@@ -60,6 +60,11 @@ in
       environmentFiles = [ config.sops.secrets.prowlarr_env.path ];
     };
 
+    my.reverseProxy = {
+      vhosts.prowlarr.enable = true;
+      tls.enable = true;
+    };
+
     # One oneshot per registered app
     systemd.services = lib.mapAttrs' (
       name: app:

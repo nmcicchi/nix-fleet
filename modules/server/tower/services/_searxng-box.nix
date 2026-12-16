@@ -10,14 +10,19 @@
 
     # Everything inside 'config' runs inside the container
     config = { lib, fleetSettings, ... }: {
-      system.stateVersion = "25.05"; 
+      system.stateVersion = "25.05";
 
       # setup tor to fight anti scrape
       services.tor = {
         enable = true;
         client.enable = true;
         settings = {
-          SOCKSPort = [{ addr = "127.0.0.1"; port = 9050; }];
+          SOCKSPort = [
+            {
+              addr = "127.0.0.1";
+              port = 9050;
+            }
+          ];
         };
       };
 
@@ -26,7 +31,7 @@
         domain = fleetSettings.sequoia.containers.searxng;
 
         redisCreateLocally = true;
-        
+
         settings = {
           server = {
             port = 80;
@@ -54,12 +59,32 @@
           };
 
           engines = [
-            { name = "duckduckgo"; engine = "duckduckgo"; shortcut = "ddg"; }
-            { name = "google"; engine = "google"; shortcut = "g"; }
-            { name = "brave"; engine = "brave"; shortcut = "b"; }
-            { name = "wikipedia"; engine = "wikipedia"; shortcut = "w"; }
+            {
+              name = "duckduckgo";
+              engine = "duckduckgo";
+              shortcut = "ddg";
+            }
+            {
+              name = "google";
+              engine = "google";
+              shortcut = "g";
+            }
+            {
+              name = "brave";
+              engine = "brave";
+              shortcut = "b";
+            }
+            {
+              name = "wikipedia";
+              engine = "wikipedia";
+              shortcut = "w";
+            }
 
-            { name = "qwant"; engine = "qwant"; shortcut = "qw"; }
+            {
+              name = "qwant";
+              engine = "qwant";
+              shortcut = "qw";
+            }
           ];
 
         };
@@ -75,11 +100,18 @@
 
         # Tell the container how to reach the internet
         defaultGateway = fleetSettings.network.gateway;
-        
+
         nameservers = fleetSettings.network.dns;
       };
 
       services.resolved.enable = true;
+    };
+  };
+
+  my.reverseProxy = {
+    vhosts.searxng = {
+      enable = true;
+      websocket = true;
     };
   };
 }

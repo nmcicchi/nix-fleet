@@ -86,4 +86,20 @@ in
       "/var/lib/matrix-continuwuity"
     ];
   };
+
+  my.reverseProxy = {
+    vhosts.matrix = {
+      enable = true;
+      websockets = true;
+      extraLocations = {
+        # Hide OAuth/OIDC discovery so clients fall back to password login
+        "= /_matrix/client/v1/auth_metadata" = {
+          extraConfig = ''
+            default_type application/json;
+            return 404 '{"errcode":"M_UNRECOGNIZED","error":"Unrecognized request"}';
+          '';
+        };
+      };
+    };
+  };
 }

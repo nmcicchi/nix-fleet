@@ -1,7 +1,9 @@
-{ fleetSettings, ... }: let
+{ fleetSettings, ... }:
+let
   user = "hypermind";
 
-in {
+in
+{
   imports = [
     (import ../../../../lib/mkPod.nix {
       name = user;
@@ -33,5 +35,13 @@ in {
         };
       };
     };
+  };
+
+  my.reverseProxy = {
+    vhosts = {
+      hyperswarm.enable = true;
+      hypermind.enable = true;
+    };
+    tls.enable = true;
   };
 }

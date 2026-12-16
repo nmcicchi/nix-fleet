@@ -144,9 +144,12 @@ in
   ];
 
   my.reverseProxy = {
-    vhosts.homeassistant = {
-      enable = true;
-      websockets = true;
+    vhosts = {
+      homeassistant = {
+        enable = true;
+        websockets = true;
+      };
+      zigbee.enable = true;
     };
     tls.enable = true;
   };
