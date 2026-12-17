@@ -15,6 +15,13 @@ _: {
         normal_after_send = true;
         state_event_display = true;
         read_receipt_send = true;
+
+        image_preview = {
+          size = {
+            width = 66;
+            height = 10;
+          };
+        };
       };
     };
   };

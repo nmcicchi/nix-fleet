@@ -1,11 +1,11 @@
-{ fleetSettings, ... }:
+{ fleetSettings, self, ... }:
 let
   user = "hypermind";
 
 in
 {
   imports = [
-    (import ../../../../lib/mkPod.nix {
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit (fleetSettings.sequoia.users.hypermind) uid subStart subCount;
     })

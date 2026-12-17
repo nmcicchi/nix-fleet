@@ -2,6 +2,7 @@
   fleetSettings,
   pkgs,
   podImages,
+  self,
   ...
 }:
 let
@@ -47,7 +48,7 @@ let
 in
 {
   imports = [
-    (import ../../../../lib/mkPod.nix {
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit (cfg) uid subStart subCount;
     })

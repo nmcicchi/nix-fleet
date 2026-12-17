@@ -1,4 +1,4 @@
-{ fleetSettings, ... }:
+{ fleetSettings, self, ... }:
 let
   user = "library";
   cfg = fleetSettings.sequoia.users.library;
@@ -9,7 +9,7 @@ in
 {
 
   imports = [
-    (import ../../../../lib/mkPod.nix {
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit (cfg) uid subStart subCount;
     })

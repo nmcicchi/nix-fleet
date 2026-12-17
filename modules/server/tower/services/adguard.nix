@@ -72,7 +72,7 @@
   my.reverseProxy = {
     vhosts.adguard = {
       enable = true;
-      port = fleetSettings.sequoia.ports.adguard.web;
+      targetPort = fleetSettings.sequoia.ports.adguard.web;
     };
     tls.enable = true;
   };

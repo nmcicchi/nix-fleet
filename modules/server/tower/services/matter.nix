@@ -1,8 +1,10 @@
-{ fleetSettings, ... }: let
+{ fleetSettings, self, ... }:
+let
   user = "matter";
-in {
+in
+{
   imports = [
-    (import ../../../../lib/mkPod.nix{
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit (fleetSettings.sequoia.users.matter) uid subStart subCount;
     })
@@ -17,7 +19,7 @@ in {
         image = "ghcr.io/home-assistant-libs/python-matter-server:stable";
         pull = "newer";
         autoStart = true;
-        
+
         extraOptions = [
           "--network=host"
         ];
@@ -35,7 +37,12 @@ in {
 
   environment.persistence."/persist" = {
     directories = [
-      { directory = "/var/lib/matter-server"; inherit user; group = user; mode = "0700"; }
+      {
+        directory = "/var/lib/matter-server";
+        inherit user;
+        group = user;
+        mode = "0700";
+      }
     ];
   };
 

@@ -1,9 +1,10 @@
-{ fleetSettings, ... }:
+{ fleetSettings, self, ... }:
 let
   user = "flaresolverr";
-in {
+in
+{
   imports = [
-    (import ../../../../lib/mkPod.nix {
+    (import (self + /lib/mkPod.nix) {
       name = user;
       inherit (fleetSettings.sequoia.users.flaresolverr) uid subStart subCount;
     })
@@ -18,7 +19,7 @@ in {
         image = "ghcr.io/flaresolverr/flaresolverr:latest";
         pull = "newer";
         autoStart = true;
-        
+
         ports = [
           "127.0.0.1:${toString fleetSettings.sequoia.ports.flaresolverr}:8191"
         ];

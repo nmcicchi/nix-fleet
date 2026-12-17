@@ -11,7 +11,7 @@
 #   secrets/certs.yaml     sops, nic + sequoia: `server-cert` and `server-key`
 #
 # Run with:
-#   nix-shell -p openssl sops jq git --run 'bash scripts/gen-certs.sh'
+#   nix-shell -p openssl sops jq git --run 'bash lib/gen-certs.sh'
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 umask 077
