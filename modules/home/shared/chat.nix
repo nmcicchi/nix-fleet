@@ -11,7 +11,8 @@ _: {
 
       settings = {
         username_display = "displayname";
-        user_gutter_width = 25;
+        user_gutter_width = 15;
+        default_room = "#myroom:matrix.example.com";
         notifications.enabled = true;
         default_markup = "markdown";
         normal_after_send = true;
@@ -23,6 +24,10 @@ _: {
             width = 66;
             height = 30;
           };
+        };
+
+        layout = {
+          style = "new";
         };
       };
     };
