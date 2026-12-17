@@ -3,9 +3,9 @@ _: {
     enable = true;
     openFirewall = true;
     publish = {
-      enable = true;
-      addresses = true;
-      workstation = true;
+      disable-publishing = false;
+      publish-addresses = true;
+      publish-workstation = true;
     };
   };
   networking.firewall.enable = true;

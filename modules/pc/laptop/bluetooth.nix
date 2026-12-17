@@ -17,12 +17,17 @@
 
     logitech.wireless = {
       enable = true;
-      enableGraphical = true;
     };
   };
+  programs.solaar.enable = true;
 
   # allows solaar to see bluetooth mouse
-  users.users.nic.extraGroups = lib.mkMerge [ [ "input" "plugdev" ] ];
+  users.users.nic.extraGroups = lib.mkMerge [
+    [
+      "input"
+      "plugdev"
+    ]
+  ];
 
   services.blueman.enable = true;
 
