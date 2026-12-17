@@ -10,6 +10,8 @@ _: {
       };
 
       settings = {
+        username_display = "displayname";
+        user_gutter_width = 25;
         notifications.enabled = true;
         default_markup = "markdown";
         normal_after_send = true;
@@ -19,7 +21,7 @@ _: {
         image_preview = {
           size = {
             width = 66;
-            height = 10;
+            height = 30;
           };
         };
       };
