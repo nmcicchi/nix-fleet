@@ -14,6 +14,7 @@
       user = {
         name = "nmcicchi";
         email = "nmcicchi@gmail.com";
+        push.autoSetupRemote = true;
       };
       init.defaultBranch = "main";
     };
