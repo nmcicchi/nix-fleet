@@ -1,4 +1,5 @@
-{ pkgs, ... }: let
+{ pkgs, ... }:
+let
   stable = with pkgs; [
     wget
     tmux
@@ -14,7 +15,9 @@
     iftop
     btop
     tcpdump
+    tack
   ];
-in {
+in
+{
   environment.systemPackages = stable;
 }

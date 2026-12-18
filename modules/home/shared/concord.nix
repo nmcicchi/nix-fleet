@@ -19,9 +19,6 @@ let
   };
 in
 {
-  #imports = [
-  #  "${inputs.home-manager-unstable}/modules/programs/concord.nix"
-  #];
 
   sops.secrets.discord_token = { };
 

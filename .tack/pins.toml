@@ -1,0 +1,82 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+[shorturls]
+gh = "github:{path}"
+
+[all_follow]
+# nixpkgs = "nixpkgs"
+# nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
+
+[inputs]
+
+# --- Base Channels ---
+[inputs.nixpkgs]
+url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
+
+[inputs.nixpkgs-unstable]
+url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+
+# --- Non-flake sources (previously flake = false) ---
+[inputs.noctalia-plugins]
+url = "gh:noctalia-dev/official-plugins"
+flake = false
+
+[inputs.home-manager-unstable]
+url = "gh:nix-community/home-manager"
+flake = false
+
+# --- Unstable-aligned inputs ---
+[inputs.nvf]
+url = "gh:notashelf/nvf"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.nur]
+url = "gh:nix-community/NUR"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# --- 26.11 / general inputs ---
+[inputs.home-manager]
+url = "gh:nix-community/home-manager/release-26.11"
+# Uncomment once verified cleanly with 26.11:
+# follows = { nixpkgs = "nixpkgs" }
+
+[inputs.silentSDDM]
+url = "gh:uiriansan/SilentSDDM"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.zen-browser]
+url = "gh:0xc000022070/zen-browser-flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.niri]
+url = "gh:sodiboo/niri-flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.monique]
+url = "gh:ToRvaLDz/monique"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.sops-nix]
+url = "gh:Mic92/sops-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.disko]
+url = "gh:nix-community/disko"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.deploy-rs]
+url = "gh:serokell/deploy-rs"
+follows = { nixpkgs = "nixpkgs" }
+
+# --- Standalone / hardware-specific inputs ---
+[inputs.nixos-raspberrypi]
+url = "gh:nvmd/nixos-raspberrypi/main"
+
+[inputs.impermanence]
+url = "gh:nix-community/impermanence"
+
+[inputs.nix-flatpak]
+url = "gh:gmodena/nix-flatpak"
