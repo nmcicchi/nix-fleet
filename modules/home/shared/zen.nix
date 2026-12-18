@@ -130,12 +130,12 @@ in
       # Native Zen Spaces with custom icons
       spaces = {
         "General" = {
-          position = 1000;
+          position = 2000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/star.svg";
         };
 
         "School" = {
-          position = 2000;
+          position = 1000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/graduation-cap.svg";
           container = 1;
         };
