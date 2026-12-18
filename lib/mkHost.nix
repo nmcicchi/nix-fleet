@@ -7,7 +7,7 @@
   cudaSupport ? false,
   sops ? true,
   allowUnfree ? true,
-  modules,
+  modules ? [ (self + /hosts/${hostname}) ],
   extraSpecialArgs ? { },
   pkgsInput,
 }:

@@ -136,10 +136,6 @@
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
             (import ./overlays/packages.nix { inherit inputs; })
           ];
-          modules = [
-            ./modules/pc/laptop
-            ./modules/pc/shared
-          ];
           extraSpecialArgs = {
             inherit nvfFN;
           };
@@ -152,10 +148,6 @@
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
             (import ./overlays/packages.nix { inherit inputs; })
           ];
-          modules = [
-            ./modules/pc/shared
-            ./modules/pc/desktop
-          ];
           extraSpecialArgs = {
             inherit nvfFN;
           };
@@ -165,10 +157,6 @@
           hostname = "sequoia";
           routing = true;
           pkgsInput = nixpkgs;
-          modules = [
-            ./modules/server/tower
-            ./modules/server/shared
-          ];
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
           ];
@@ -182,10 +170,6 @@
           system = "aarch64-linux";
           pkgsInput = nixpkgs;
           modules = [
-            ./modules/server/assistant
-            ./modules/server/pis
-            ./modules/server/shared
-
             # makes it so can build sd images
             ({ modulesPath, ... }: {
               imports = [
@@ -222,10 +206,6 @@
           hostname = "aspen";
           pkgsInput = nixpkgs;
           cudaSupport = true;
-          modules = [
-            ./modules/server/ai
-            ./modules/server/shared
-          ];
         };
       };
 
