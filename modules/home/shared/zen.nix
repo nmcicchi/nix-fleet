@@ -104,11 +104,6 @@ in
               }
             ];
           }
-          {
-            name = "School";
-            url = "https://runestone.academy/ns/books/published/JMU_CS_345_F26_Riley/frontmatter.html";
-            keyword = "gitkit";
-          }
         ];
       };
 
@@ -134,32 +129,26 @@ in
       spacesForce = true; # Delete spaces not declared here
       # Native Zen Spaces with custom icons
       spaces = {
-
         "General" = {
-          id = "6020ca97-2c4a-4e27-9d8a-df0a17391eab";
           position = 1000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/star.svg";
         };
 
         "School" = {
-          id = "d6b55af5-965d-4cd8-91c3-b9dda7ffa54e";
           position = 2000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/graduation-cap.svg";
           container = 1;
         };
 
         "Server" = {
-          id = "621a8938-ed42-489c-8628-01e9558881bc";
           position = 3000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/server.svg";
         };
 
         "Reading" = {
-          id = "c962d50f-ed1b-4807-9f44-cdfecebd5219";
           position = 4000;
           icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/book-open.svg";
         };
-
       };
 
       # Dynamic Noctalia imports
