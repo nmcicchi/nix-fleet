@@ -7,7 +7,7 @@
     host = "127.0.0.1";
     port = fleetSettings.sequoia.ports.adguard.http;
     settings = {
-      schema_version = 20;
+      schema_version = 23;
 
       # Split-horizon DNS rules
       user_rules = [
