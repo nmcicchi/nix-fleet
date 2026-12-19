@@ -1,6 +1,6 @@
 { self, ... }: {
   imports = [
-    ./hardware-configure.nix
+    ./hardware-configuration.nix
     (self + /modules/pc/desktop)
     (self + /modules/pc/shared)
   ];

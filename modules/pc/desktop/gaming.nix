@@ -1,4 +1,20 @@
 { pkgs, lib, ... }:
+let
+  dummyPort = "DP-3";
+  mainPort = "HDMI-A-1";
+
+  niriOutputCmd =
+    action:
+    pkgs.writeShellScript "sunshine-niri-${action}" ''
+      set -euo pipefail
+      export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      if [ -z "''${NIRI_SOCKET:-}" ]; then
+        sock=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock 2>/dev/null | head -n1 || true)
+        [ -n "$sock" ] && export NIRI_SOCKET="$sock"
+      fi
+      ${pkgs.niri}/bin/niri msg output "${dummyPort}" ${action}
+    '';
+in
 {
   services.sunshine = {
     enable = true;
@@ -6,12 +22,11 @@
     capSysAdmin = true;
     openFirewall = true;
 
-    # Optional: set specific Sunshine config keys declaratively
     settings = {
       # encoder = "amdvaapi"; # or "auto" / "nvenc"
+      # output_name = "DP-3"; # set once confirmed by your nixpkgs Sunshine build
     };
 
-    # Optional: define apps declaratively instead of only via the web UI (https://localhost:47990)
     applications = {
       env = {
         PATH = "/run/current-system/sw/bin";
@@ -21,12 +36,10 @@
           name = "Dummy Display Desktop";
           prep-cmd = [
             {
-              do = "${pkgs.niri}/bin/niri msg output DP-3 on";
-              undo = "${pkgs.niri}/bin/niri msg output DP-3 off";
+              do = "${niriOutputCmd "on"}";
+              undo = "${niriOutputCmd "off"}";
             }
           ];
-          # Leave `cmd` empty/omitted to stream the active desktop on DP-3,
-          # or set e.g. ["steam" "steam://open/bigpicture"]
           detached = [ ];
         }
       ];
