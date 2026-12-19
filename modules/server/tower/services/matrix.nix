@@ -83,7 +83,10 @@ in
   environment.persistence."/persist" = {
     directories = [
       "/var/lib/mautrix-whatsapp"
-      "/var/lib/matrix-continuwuity"
+      {
+        directory = "/var/lib/matrix-continuwuity";
+        mode = "0700";
+      }
     ];
   };
 
