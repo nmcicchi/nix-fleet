@@ -6,10 +6,6 @@
   ...
 }:
 {
-  # Drop this once updated to 26.11
-  #imports = [
-  #  (inputs.home-manager-unstable + "/modules/programs/noctalia")
-  #];
 
   programs.noctalia = {
     enable = true;

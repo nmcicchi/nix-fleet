@@ -1,92 +1,22 @@
 {
   description = "My NixOS system flake";
 
-  inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
-    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    nvf = {
-      url = "github:notashelf/nvf";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
-      #inputs.nixpkgs.follows = "nixpkgs";
-    };
-    home-manager-unstable = {
-      url = "github:nix-community/home-manager";
-      flake = false;
-    };
-
-    nur = {
-      url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    noctalia-plugins = {
-      url = "github:noctalia-dev/official-plugins";
-      flake = false;
-    };
-
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-
-    impermanence.url = "github:nix-community/impermanence";
-
-    silentSDDM = {
-      url = "github:uiriansan/SilentSDDM";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nix-flatpak = {
-      url = "github:gmodena/nix-flatpak/";
-    };
-
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    niri = {
-      url = "github:sodiboo/niri-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    monique = {
-      url = "github:ToRvaLDz/monique";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    disko = {
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    deploy-rs = {
-      url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
   outputs =
-    {
-      self,
-      nixpkgs,
-      nixpkgs-unstable,
-      nvf,
-      home-manager,
-      ...
-    }@inputs:
+    { self, ... }@flakeInputs:
     let
+      tackPins = import ./.tack;
+      inputs = flakeInputs // tackPins;
+
+      inherit (inputs)
+        nixpkgs
+        nixpkgs-unstable
+        nvf
+        home-manager
+        ;
 
       nvfFN = (import ./nvf/nvFN.nix { inherit nvf; }).nvfFN;
       mkHost = import ./lib/mkHost.nix { inherit self inputs; };
       mkHome = import ./lib/mkHome.nix { inherit home-manager self inputs; };
-
     in
     {
       templates = {
@@ -134,7 +64,6 @@
           overlays = [
             (import ./overlays/steam.nix)
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
-            (import ./overlays/packages.nix { inherit inputs; })
           ];
           extraSpecialArgs = {
             inherit nvfFN;
@@ -146,7 +75,6 @@
           pkgsInput = nixpkgs;
           overlays = [
             (import ./overlays/unstable.nix { inherit nixpkgs-unstable; })
-            (import ./overlays/packages.nix { inherit inputs; })
           ];
           extraSpecialArgs = {
             inherit nvfFN;
