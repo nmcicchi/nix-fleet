@@ -66,7 +66,7 @@
 
   networking.firewall = {
     allowedUDPPorts = [ fleetSettings.sequoia.ports.adguard.dns ];
-    allowedTCPPorts = [ fleetSettings.sequoia.ports.adguard.http ];
+    allowedTCPPorts = [ fleetSettings.sequoia.ports.adguard.web ];
   };
 
   my.reverseProxy = {
