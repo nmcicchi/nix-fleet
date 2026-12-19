@@ -5,7 +5,7 @@
     mutableSettings = false;
 
     host = "127.0.0.1";
-    port = fleetSettings.sequoia.ports.adguard.http;
+    port = fleetSettings.sequoia.ports.adguard.web;
     settings = {
       schema_version = 23;
 
