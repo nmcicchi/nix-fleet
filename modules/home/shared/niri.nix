@@ -151,14 +151,6 @@
             "${term} -e yazi"
           ];
         };
-        "Mod+Shift+E" = {
-          hotkey-overlay.title = "Open task manager: Kairo";
-          action.spawn = [
-            "sh"
-            "-c"
-            "${term} -e kairo"
-          ];
-        };
 
         # Core Noctalia Binds
         "Mod+R" = lib.mkDefault {
