@@ -38,8 +38,11 @@
   environment.systemPackages = with pkgs; [
     vial
   ];
-  services.udev.extraRules = ''
-    # Keebart Corne Choc Pro
-    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="feed", ATTRS{idProduct}=="0000", MODE="0660", GROUP="users", TAG+="uaccess"
-  '';
+  services.udev = {
+    packages = [ pkgs.vial ];
+    extraRules = ''
+      # Vial / QMK / VIA raw HID
+      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="feed", TAG+="uaccess"
+    '';
+  };
 }

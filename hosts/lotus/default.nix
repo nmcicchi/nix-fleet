@@ -1,4 +1,10 @@
-{ lib, self, ... }: {
+{
+  lib,
+  self,
+  pkgs,
+  ...
+}:
+{
   imports = [
     ./hardware-configuration.nix
     (self + /modules/pc/laptop)
@@ -10,6 +16,16 @@
       "wireshark"
     ]
   ];
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+    ];
+  };
+
+  environment.sessionVariables = {
+    LIBVA_DRIVER_NAME = "iHD";
+  };
 
   services.hardware.bolt.enable = true;
 }
