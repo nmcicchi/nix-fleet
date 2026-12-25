@@ -11,6 +11,12 @@
         };
         Policy.AutoEnable = true;
       };
+      input = {
+        General = {
+          ClassicBondedOnly = false;
+          UserspaceHID = false;
+        };
+      };
     };
 
     uinput.enable = true;

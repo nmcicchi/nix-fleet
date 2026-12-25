@@ -1,4 +1,4 @@
-{ pkgs, config, fleetSettings, ... }: let
+{ pkgs, config, fleetSettings, self, ... }: let
   yamlFormat = pkgs.formats.yaml { };
 
   configFile = yamlFormat.generate "librechat.yaml" {
@@ -23,7 +23,7 @@
 
 in {
   sops.secrets."librechat_env" = {
-    sopsFile = ../../../secrets/laptop.yaml;
+    sopsFile = self + /secrets/ai.yaml;
     format = "yaml";
   };
 

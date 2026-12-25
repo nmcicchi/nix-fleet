@@ -43,8 +43,15 @@ creation_rules:
           - *admin_desktop
           - *server_assistant
           - *server_dashboard
-  # Laptop-specific secrets
-  - path_regex: secrets/laptop\.yaml$
+  # PC-specific secrets
+  - path_regex: secrets/pc\.yaml$
+    key_groups:
+      - age:
+          - *admin_laptop
+          - *yubikey
+          - *admin_desktop
+  # AI-specific secrets
+  - path_regex: secrets/ai\.yaml$
     key_groups:
       - age:
           - *admin_laptop

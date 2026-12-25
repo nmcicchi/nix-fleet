@@ -1,6 +1,6 @@
 {
   self,
-  inputs,
+  config,
   pkgs,
   lib,
   ...
@@ -178,6 +178,15 @@
         media = {
           show_visualizer = true;
         };
+
+        shortcuts = [
+          { type = "wifi"; }
+          { type = "bluetooth"; }
+          { type = "dnd"; }
+          { type = "notification"; }
+          { type = "wallpaper"; }
+          { type = "noctalia/wallhaven:shortcut"; }
+        ];
       };
 
       # ── Widgets ─────────────────────────────────────────────────────────────
@@ -278,6 +287,7 @@
           "weinguyen/shell-command"
           "notfinaldev/web-search"
           "cleboost/zed-provider"
+          "noctalia/wallhaven"
         ];
       };
 
@@ -285,6 +295,10 @@
         "dmopp/nixos-updates" = {
           flake_dir = "~/nix-fleet";
           check_interval_hours = 6;
+        };
+
+        "noctalia/wallhaven" = {
+          api_key = config.sops.secrets.wallhaven_key;
         };
 
         "notfinaldev/web-search" = {
@@ -297,7 +311,7 @@
             "YouTube. https://www.youtube.com"
             "Gemini. https://gemini.google.com"
             "Chat. https://chatgpt.com"
-            "Claude. https:// claude.ai"
+            "Claude. https://claude.ai"
             "Home. https://homeassistant.home"
           ];
         };
@@ -319,5 +333,6 @@
     sqlite # required for zed projects plugin
     cliphist
     wl-clipboard
+    imagemagick # required for wallhaven
   ];
 }
