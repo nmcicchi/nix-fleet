@@ -1,30 +1,14 @@
 {
   pkgs,
-  lib,
-  config,
-  inputs,
-  term,
   ...
 }:
 let
-  unwrappedPkg = pkgs.unstable.concord-tui;
-  wrappedPkg = pkgs.symlinkJoin {
-    name = "concord-tui-wrapped";
-    paths = [ unwrappedPkg ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = ''
-      wrapProgram "$out/bin/concord" \
-        --run 'export CONCORD_TOKEN="$(cat ${lib.escapeShellArg config.sops.secrets.discord_token.path})"'
-    '';
-  };
+  pkg = pkgs.unstable.concord-tui;
 in
 {
-
-  sops.secrets.discord_token = { };
-
   programs.concord = {
     enable = true;
-    package = wrappedPkg;
+    package = pkg;
     settings = {
       display = {
         image_protocol = "auto";
@@ -62,7 +46,7 @@ in
     name = "Concord";
     genericName = "Discord TUI Client";
     comment = "Terminal user interface client for Discord";
-    exec = "${wrappedPkg}/bin/concord";
+    exec = "${pkg}/bin/concord";
     terminal = true;
     categories = [
       "Network"

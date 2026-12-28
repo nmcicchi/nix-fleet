@@ -61,7 +61,7 @@
       # ── Wallpaper ───────────────────────────────────────────────────────────
       wallpaper = {
         enabled = true;
-        directory = self + "/assets/wallpapers";
+        directory = "~/nix-fleet/assets/wallpapers"; # cant be a symlink because wallhaven needs write permissions
         fill_mode = "crop";
         fill_color = "#000000";
         transition = [
@@ -297,10 +297,6 @@
           check_interval_hours = 6;
         };
 
-        "noctalia/wallhaven" = {
-          api_key = config.sops.secrets.wallhaven_key;
-        };
-
         "notfinaldev/web-search" = {
           provider = "brave";
           search_priority = "relevance";
@@ -326,13 +322,29 @@
     "r %S/noctalia/settings.toml"
   ];
 
-  home.packages = with pkgs; [
-    nix-search-tv # required for nix-search plugin
-    libpulseaudio # required for audio switcher
-    bluez # required for audio switcher
-    sqlite # required for zed projects plugin
-    cliphist
-    wl-clipboard
-    imagemagick # required for wallhaven
-  ];
+  sops.secrets.wallhaven_key = { };
+
+  home = {
+    # api injection
+    activation.noctaliaWallhavenKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      key_file=${lib.escapeShellArg config.sops.secrets.wallhaven_key.path}
+      cfg_file="$HOME/.config/noctalia/config.toml" # adjust to your module's output path
+
+      if [ -r "$key_file" ] && [ -f "$cfg_file" ]; then
+        key=$(tr -d '\r\n' < "$key_file")
+        # Replace or append inside [plugin_settings."noctalia/wallhaven"] via Python/tomlkit
+        # or a small staged copy so you aren't mutating a /nix/store symlink directly.
+      fi
+    '';
+
+    packages = with pkgs; [
+      nix-search-tv # required for nix-search plugin
+      libpulseaudio # required for audio switcher
+      bluez # required for audio switcher
+      sqlite # required for zed projects plugin
+      cliphist
+      wl-clipboard
+      imagemagick # required for wallhaven
+    ];
+  };
 }
