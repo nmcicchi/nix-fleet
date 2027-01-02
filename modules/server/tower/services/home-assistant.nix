@@ -17,6 +17,9 @@ let
   mqttPort = toString fleetSettings.sequoia.ports.mosquitto;
   z2mPort = toString fleetSettings.sequoia.ports.zigbee;
 
+  persistDir = "/var/lib/${user}";
+  appdataDir = "/appdata/services/${user}";
+
   mosquittoConf = pkgs.writeText "mosquitto.conf" ''
     listener 1883 0.0.0.0
     allow_anonymous true
@@ -57,8 +60,28 @@ in
   # Give the rootless user access to host serial devices
   users.users.${user}.extraGroups = [ "dialout" ];
 
+  # Config & coordinator state -> impermanence
   environment.persistence."/persist" = {
-    directories = [ "var/lib/home-automation" ];
+    directories = [
+      {
+        directory = "${persistDir}/home-assistant";
+        user = user;
+        group = user;
+        mode = "0750";
+      }
+      {
+        directory = "${persistDir}/zigbee2mqtt";
+        user = user;
+        group = user;
+        mode = "0750";
+      }
+      {
+        directory = "${persistDir}/mosquitto";
+        user = user;
+        group = user;
+        mode = "0750";
+      }
+    ];
   };
 
   virtualisation.oci-containers = {
@@ -77,7 +100,8 @@ in
           "--cap-add=NET_RAW"
         ];
         volumes = [
-          "/var/lib/home-automation/home-assistant:/config"
+          "${persistDir}/home-assistant:/config"
+          "${appdataDir}/recorder:/config/db"
           "/etc/localtime:/etc/localtime:ro"
           "/run/dbus:/run/dbus:ro"
         ];
@@ -95,8 +119,8 @@ in
           "127.0.0.1:${mqttPort}:1883"
         ];
         volumes = [
-          "/var/lib/home-automation/mosquitto/data:/mosquitto/data"
-          "/var/lib/home-automation/mosquitto/log:/mosquitto/log"
+          "${appdataDir}/mosquitto/data:/mosquitto/data"
+          "${persistDir}/mosquitto/log:/mosquitto/log"
           "${mosquittoConf}:/mosquitto/config/mosquitto.conf:ro"
         ];
       };
@@ -112,7 +136,7 @@ in
           "--group-add=keep-groups"
         ];
         volumes = [
-          "/var/lib/home-automation/zigbee2mqtt:/app/data"
+          "${persistDir}/zigbee2mqtt:/app/data"
           "/run/udev:/run/udev:ro"
         ];
         devices = [
@@ -129,19 +153,20 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/home-automation 0755 root root -"
+    "d ${persistDir} 0755 root root -"
+    "d /appdata/services 0755 root root -"
+    "d ${appdataDir} 0755 root root -"
 
-    "d /var/lib/home-automation/home-assistant 0750 ${hassUid} ${hassUid} -"
-    "Z /var/lib/home-automation/home-assistant - ${hassUid} ${hassUid} -"
+    "d ${persistDir}/home-assistant 0750 ${hassUid} ${hassUid} -"
+    "d ${appdataDir}/recorder 0750 ${hassUid} ${hassUid} -"
 
-    "d /var/lib/home-automation/mosquitto 0750 ${mosqHostId} ${mosqHostId} -"
-    "d /var/lib/home-automation/mosquitto/data 0750 ${mosqHostId} ${mosqHostId} -"
-    "d /var/lib/home-automation/mosquitto/log 0750 ${mosqHostId} ${mosqHostId} -"
-    "Z /var/lib/home-automation/mosquitto - ${mosqHostId} ${mosqHostId} -"
+    "d ${persistDir}/mosquitto 0750 ${mosqHostId} ${mosqHostId} -"
+    "d ${persistDir}/mosquitto/log 0750 ${mosqHostId} ${mosqHostId} -"
+    "d ${appdataDir}/mosquitto 0750 ${mosqHostId} ${mosqHostId} -"
+    "d ${appdataDir}/mosquitto/data 0750 ${mosqHostId} ${mosqHostId} -"
 
-    "d /var/lib/home-automation/zigbee2mqtt 0750 ${z2mHostId} ${z2mHostId} -"
-    "Z /var/lib/home-automation/zigbee2mqtt - ${z2mHostId} ${z2mHostId} -"
-    "C /var/lib/home-automation/zigbee2mqtt/configuration.yaml 0644 ${z2mHostId} ${z2mHostId} - ${z2mConf}"
+    "d ${persistDir}/zigbee2mqtt 0750 ${z2mHostId} ${z2mHostId} -"
+    "C ${persistDir}/zigbee2mqtt/configuration.yaml 0644 ${z2mHostId} ${z2mHostId} - ${z2mConf}"
   ];
 
   my.reverseProxy = {

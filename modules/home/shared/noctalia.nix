@@ -1,5 +1,4 @@
 {
-  self,
   config,
   pkgs,
   lib,
@@ -112,7 +111,6 @@
           "tailnet"
           "nixos-updates"
           "tray"
-          "wallpaper"
           "privacy"
           "notifications"
           "battery"
@@ -245,8 +243,6 @@
         privacy = {
           hide_inactive = true;
         };
-
-        wallpaper = { };
 
         # Community plugins
         tailnet = {

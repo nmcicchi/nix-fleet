@@ -18,11 +18,9 @@ _: {
     dockerCompat = true;
   };
 
-  # Configure storage graphroot (where Podman stores images/layers)
   virtualisation.containers.storage.settings = {
     storage = {
       driver = "overlay";
-      graphroot = "/appdata/podman/storage";
       runroot = "/run/containers/storage";
     };
   };

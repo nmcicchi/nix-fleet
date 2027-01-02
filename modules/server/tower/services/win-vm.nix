@@ -21,7 +21,7 @@
 
   networking.firewall.trustedInterfaces = [ "virbr0" ];
 
-  environment.persistence."/persistent" = {
+  environment.persistence."/persist" = {
     directories = [
       "/etc/libvirt"
       "/var/lib/libvirt"

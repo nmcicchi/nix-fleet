@@ -2,6 +2,7 @@
 let
   stable = with pkgs; [
     wget
+    jq
     tmux
     git
     fastfetch

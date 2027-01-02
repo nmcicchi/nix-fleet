@@ -27,6 +27,7 @@ let
     fd
     nmap
     moonlight-qt # remote gaming viewer
+    cmus # terminal music player
   ];
 
   unstable = with pkgs.unstable; [
